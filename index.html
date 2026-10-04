@@ -272,7 +272,7 @@ body,.root{background:var(--bg);color:var(--tx);font-family:var(--fb);font-size:
 <div class="root" id="root">
 <div class="upd-banner" id="upd-banner"><span id="upd-banner-text">A new version of the TMNT SF Save Editor is available.</span><a id="upd-banner-link" href="https://github.com/Shabbypenguin/TMNT-SF-Saveeditor/releases" target="_blank" rel="noopener">Download the latest version</a><button class="upd-close" id="upd-close" title="dismiss" aria-label="dismiss">&times;</button></div>
 <div class="hdr">
-  <div class="hdr-logo">TMNT <span>SF</span> SAVE EDITOR<span class="hdr-ver">V1.14.0</span></div>
+  <div class="hdr-logo">TMNT <span>SF</span> SAVE EDITOR<span class="hdr-ver">V2.0.0</span></div>
   <div class="hdr-meta" id="hdr-meta">drop a save file to begin</div>
 </div>
 <div class="drop-zone" id="dz">
@@ -364,6 +364,12 @@ const ARTIFACTS = {
   '1671700685': ['The Maltese Hamster',     3, ['Your Tool has increased cooldown but deals 40% extra damage.','Your Tool has increased cooldown but deals 55% extra damage.','Your Tool has increased cooldown but deals 70% extra damage.']],
   '1186664881': ['Hot Cocoa (with Marshmallows)', 3, ['-1 dash charge. Dashing grants a burst of movement speed. (Lv1)','-1 dash charge. Dashing grants a burst of movement speed. (Lv2)','-1 dash charge. Dashing grants a burst of movement speed. (Lv3)']],
   '804661233':  ['Polar Bear Netsuke',      3, ['Every 16s, your next Final Strike sends out a line of Flames. Cooldown is halved under half HP.','Every 14s, your next Final Strike sends out a line of Flames. Cooldown is halved under half HP.','Every 12s, your next Final Strike sends out a line of Flames. Cooldown is halved under half HP.']],
+  // ── v2.0.0 NEW ──
+  '55216884':   ['Rad Skateboard',          3, ['+2% Flame damage per Flame and Ninja power you possess.','+2.5% Flame damage per Flame and Ninja power you possess.','+3% Flame damage per Flame and Ninja power you possess.']],
+  '-1527012002':['Pile of Candy',           3, ['+2% Water damage per Water and Astral power you possess.','+2.5% Water damage per Water and Astral power you possess.','+3% Water damage per Water and Astral power you possess.']],
+  '1023615086': ['Ragged Eye Patch',        3, ['+2% Utrom damage per Utrom and Robotics power you possess.','+2.5% Utrom damage per Utrom and Robotics power you possess.','+3% Utrom damage per Utrom and Robotics power you possess.']],
+  '-147035029': ['Stylish Pants',           3, ['+10% Crit Chance against enemies afflicted by Ooze or Darkness.','+15% Crit Chance against enemies afflicted by Ooze or Darkness.','+20% Crit Chance against enemies afflicted by Ooze or Darkness.']],
+  '-1996602734':['Battered Helmet',         3, ['When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by 15%.','When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by 25%.','When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by 35%.']],
 }
 
 function artMaxLevel(sym){ return (ARTIFACTS[sym]||[null,6])[1]; }
@@ -795,6 +801,9 @@ const ENHANCEMENTS = {
   '1395026900':  ['Mikey: Unknown Mastery 2',                   'mastery'],
   '441330377':   ['Alopex: +2 Dashes',                          'mastery'],
   '656276786':  ['+100% Special Missiles damage',               'mastery'],
+  '1118623109': ['Slash - Tool (Extinction Meteor)', 'tool'],  // Slash default tool
+  '446316656':   ['Slash - Inspiration 1 (+20% Max HP, -10% Move Speed)', 'inspiration'],  // confirmed v2.0.0
+  '1068290252':  ['Slash - Inspiration 2 (+2% dmg per 5% HP missing)', 'inspiration'],  // confirmed v2.0.0
 };
 
 function enhName(buff_sym){
@@ -802,7 +811,7 @@ function enhName(buff_sym){
   return e?e[0]:null;
 }
 // Symbols we don't have enh_sym for — injection won't work
-const NO_ENH_SYM = new Set([]);
+const NO_ENH_SYM = new Set(['-1854552503','-1340414882','-1274020767','-274920327','-19678530','143260484','1141745441','1395026900','1445359757','1557023907']);
 function hasEnhSym(sym){return !NO_ENH_SYM.has(Number(sym))&&!NO_ENH_SYM.has(String(sym));}
 function enhCat(buff_sym){
   const e=ENHANCEMENTS[String(buff_sym)];
@@ -848,6 +857,8 @@ const CHARS = [
   {name:'Casey Jones',color:'#6b7280',id:-917669266,tal:'caseyjones_talismans',wrap:'caseyjones_wraps',win:'stat_shredder_victory_caseyjones'},
   {name:'Metalhead',color:'#f5bb0b',id:1751315127,tal:'metalhead_talismans',wrap:'metalhead_wraps',win:'stat_shredder_victory_metalhead'},
   {name:'Alopex',color:'#14b8a6',id:1252917672,tal:'alopex_talismans',wrap:'alopex_wraps',win:'stat_shredder_victory_alopex'},
+  {name:'Slash',color:'#22c55e',id:1774463051,tal:'slash_talismans',wrap:'slash_wraps',win:'stat_shredder_victory_slash'}, // v2.0.0
+
 ];
 
 const ADV_KEYS = new Set([
@@ -864,6 +875,8 @@ const ADV_KEYS = new Set([
   'boss_deaths','boss_kills','hard_boss_kills','multiplayer_boss_kills',
   'visits','stat_arena_catchup_applied','stat_arena_has_unlocked_mode',
   'stat_arena_celebrate_city','stat_arena_celebrate_docks','stat_arena_celebrate_sewers',
+  'stat_arena_victories_sewers_challenge_four','stat_arena_victories_docks_challenge_four','stat_arena_victories_city_challenge_four',
+  'stat_arena_victories_ratking','stat_arena_victories_ratking_challenge_one',
   'STAT_WARSTAFF_BOSSBEATEN','time_in_game',
   'stat_shredder_victory','stat_shredder_victory_any','stat_shredder_narrative_victory',
   'stat_karai_victory_any','stat_leatherhead_victory','stat_leatherhead_victory_any',
@@ -884,7 +897,7 @@ const BOSS_SECTIONS_KEYS = new Set([
   'stat_shredder_victory_flame','stat_shredder_victory_ninja','stat_shredder_victory_ooze',
   'stat_shredder_victory_water','stat_shredder_victory_astral','stat_shredder_victory_utrom',
   'stat_shredder_victory_michelangelo','stat_shredder_victory_leonardo','stat_shredder_victory_raphael',
-  'stat_shredder_victory_donatello','stat_shredder_victory_caseyjones','stat_shredder_victory_alopex','stat_shredder_victory_metalhead',
+  'stat_shredder_victory_donatello','stat_shredder_victory_caseyjones','stat_shredder_victory_alopex','stat_shredder_victory_metalhead','stat_shredder_victory_slash',
   'stat_punkfrogmech_victory','stat_punkfrogmech_victory_hard',
   'stat_punkfrogMech_reached_variantA','stat_punkfrogmech_victory_variantA',
   'stat_punkfrogMech_reached_variantB','stat_punkfrogmech_victory_variantB',
@@ -936,11 +949,12 @@ const STAT_SECTIONS = [
   {title:"Metalhead's Lab", keys:[
     ['stat_arena_victories','Total victories'],
     ['stat_arena_victories_sewers','Sewers total'],['stat_arena_victories_sewers_challenge_one','Sewers challenge 1'],
-    ['stat_arena_victories_sewers_challenge_two','Sewers challenge 2'],['stat_arena_victories_sewers_challenge_three','Sewers challenge 3'],
+    ['stat_arena_victories_sewers_challenge_two','Sewers challenge 2'],['stat_arena_victories_sewers_challenge_three','Sewers challenge 3'],['stat_arena_victories_sewers_challenge_four','Sewers challenge 4'],
     ['stat_arena_victories_docks','Docks total'],['stat_arena_victories_docks_challenge_one','Docks challenge 1'],
-    ['stat_arena_victories_docks_challenge_two','Docks challenge 2'],['stat_arena_victories_docks_challenge_three','Docks challenge 3'],
+    ['stat_arena_victories_docks_challenge_two','Docks challenge 2'],['stat_arena_victories_docks_challenge_three','Docks challenge 3'],['stat_arena_victories_docks_challenge_four','Docks challenge 4'],
     ['stat_arena_victories_city','City total'],['stat_arena_victories_city_challenge_one','City challenge 1'],
-    ['stat_arena_victories_city_challenge_two','City challenge 2'],['stat_arena_victories_city_challenge_three','City challenge 3'],
+    ['stat_arena_victories_city_challenge_two','City challenge 2'],['stat_arena_victories_city_challenge_three','City challenge 3'],['stat_arena_victories_city_challenge_four','City challenge 4'],
+    ['stat_arena_victories_ratking','Rat King total'],['stat_arena_victories_ratking_challenge_one','Rat King challenge 1'],
     ['stat_prestige_celebration','Prestige celebrations'],
   ]},
   {title:'Minibosses - Sewers', keys:[
@@ -1333,6 +1347,8 @@ const UPGRADE_LOOKUP = {
   '-1125299434':["Metalhead Insp 2 (Guard Break)",  'dragon',  3, lv=>`Tool applies Guard Break for ${lv?lv+3:0}s. (Metalhead)`,  true,  39],
   '-907883883': ["Alopex Insp 1",        'dragon',  3, lv=>`+${lv*2+6}% Dodge chance (doubled vs projectiles). (Alopex)`,                         true,  40],
   '-958216740': ["Alopex Insp 2",        'dragon',  3, lv=>`+${lv*2+6}% Crit chance and Move Speed. (Alopex)`,                                    true,  41],
+  '1995828499': ["Slash Insp 1",         'dragon',  3, lv=>`+${[25,30,35][lv-1]}% Max Health and -10% Movement Speed. (Slash)`,                       true,  42],
+  '2012606118': ["Slash Insp 2",         'dragon',  3, lv=>`For every 5% of Max HP missing, deal +${[2.5,3,4][lv-1]}% more damage. (Slash)`,           true,  43],
   // === DREAMER (wiki order, sort 100+) ===
   // Turtle Power section
     '-1763992616': ['Perchance', 'dreamer', 10, lv=>`+${lv*2}% chance to draw Turtle Powers in Room Rewards.`, false, 100],
@@ -1682,6 +1698,8 @@ const POWER_ENH_SYMS = {
   '491663234':  -1586757990,  // Alopex: Dashing through enemy Guard Break 2s Alope
   '859597768':  -1089165024,  // Leo: Dash Attack applies Master Strikex: Tool deals +25 Flame damage
   '1385262376':  -1469394016, // Shatter
+  '446316656':   876414814,   // Slash - Inspiration 1 (+20% Max HP, -10% Move Speed)
+  '1068290252':  2136969592,  // Slash - Inspiration 2 (+2% dmg per 5% HP missing)
 };
 
 
@@ -1705,6 +1723,7 @@ const TOOL_ENH_SYMS = {
   '-1400536958': 189122600,    // Tool (Smoke Bomb)
   '785524961':  -1970154591,  // Tool (Fireball)
   '-682882212':  842366194,   // Tool (Meteor Storm)
+  '1118623109':  157063455,   // Slash - Tool: Extinction Meteor
 };
 
 const HERO_DEFAULT_TOOL = {
@@ -1715,6 +1734,7 @@ const HERO_DEFAULT_TOOL = {
   '-917669266':  -876652360,   // Casey Jones -> The Juice
   '1252917672':  498986860,    // Alopex -> Kunai
   '1751315127':  -630557252,   // Metalhead -> Landmines (confirmed fresh save)
+  '1774463051':  1118623109,    // Slash -> Extinction Meteor
 };
 // Known enhancement_symbols for kit items
 
@@ -3108,8 +3128,8 @@ document.getElementById('char-grid').addEventListener('click',e=>{
 
 
 // ---- Version / update check (hidden build number; not shown to users) ----
-// SHABBYBUILD format: game version digits + 2-digit editor build. 114001 = game 1.14.0, editor build 01.
-const SHABBYBUILD = 114006;
+// SHABBYBUILD format: game version digits + 2-digit editor build. 200001 = game 2.0.0, editor build 01.
+const SHABBYBUILD = 200001;
 const VERSION_URL = 'https://raw.githubusercontent.com/Shabbypenguin/TMNT-SF-Saveeditor/main/version.json';
 (function checkForUpdate(){
   try{

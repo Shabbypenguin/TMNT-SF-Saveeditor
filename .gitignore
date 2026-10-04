@@ -1,0 +1,4 @@
+# Ignore everything in flask/ except app.py and .spec files
+flask/*
+!flask/app.py
+!flask/*.spec
