@@ -141,7 +141,7 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 
 ## Changelog
 
-### 2026-12-22 — Full symbol mapping, co-op content, and save-format fixes
+### 2.1.0 (2026-12-22) — Full symbol mapping, co-op content, and save-format fixes
 
 - **Full symbol mapping from game files.** Every power, tool, inspiration and mastery is mapped from the game's symbol tables and Lockit descriptions, including 24 co-op powers, 8 co-op tools, 8 co-op masteries, Slash affinities/inspirations, and display names/descriptions.
 - **Corrected mislabelled power hashes.** Throwing Arts: Chakram, Tool: Utrom Shuriken, Shocking, Spontaneous Combustion, Slippery; Daydreamer added.
@@ -149,6 +149,7 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 - **Desktop.** Downloads are enabled in the pywebview window so manual-file Save works.
 - **Rat King arena stats.** Added the missing Rat King arena victory keys (challenges 2-5, completing challenges 1-5, plus gauntlet total, all-brothers and per-brother gauntlet wins for Leonardo, Michelangelo, Raphael and Donatello) to Metalhead's Lab.
 - **Reward boosts.** All 13 reward boosts now have enhancement symbols (FNV of `*Reward_Boost_NNN_...*`) and can be added from the boost dropdown; boost descriptions match the game's Lockit text.
+- **Masteries grid and editing polish.** The Masteries grid no longer shows raw `Buff_Mastery_*` names (entries missing from the game's text get fallback labels) or runtime placeholders (`[VAR1]` etc. are cleaned up for display); SELECT ALL and SELECT TREE skip powers that replace others; tool editing is re-enabled.
 
 ### 2026-05-31 — Better save slot information, various fixes, and a backend change to updater.
 

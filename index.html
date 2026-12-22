@@ -272,7 +272,7 @@ body,.root{background:var(--bg);color:var(--tx);font-family:var(--fb);font-size:
 <div class="root" id="root">
 <div class="upd-banner" id="upd-banner"><span id="upd-banner-text">A new version of the TMNT SF Save Editor is available.</span><a id="upd-banner-link" href="https://github.com/Shabbypenguin/TMNT-SF-Saveeditor/releases" target="_blank" rel="noopener">Download the latest version</a><button class="upd-close" id="upd-close" title="dismiss" aria-label="dismiss">&times;</button></div>
 <div class="hdr">
-  <div class="hdr-logo">TMNT <span>SF</span> SAVE EDITOR<span class="hdr-ver">V2.0.0</span></div>
+  <div class="hdr-logo">TMNT <span>SF</span> SAVE EDITOR<span class="hdr-ver">V2.1.0</span></div>
   <div class="hdr-meta" id="hdr-meta">drop a save file to begin</div>
 </div>
 <div class="drop-zone" id="dz">
@@ -846,11 +846,11 @@ const ENHANCEMENTS = {
   '656276786':  ['+100% Special Missiles damage',               'mastery'],
   // ── Masteries (mapped via FNV-1a from TMNTSF.exe + Lockit) ──
   '508440853': ['Alopex: Gain Light Shell and +[MAG] Movement Speed for [DUR] after using Special.', 'mastery'],  // Buff_Mastery_Alopex_002
-  '407775139': ['Alopex: Buff_Mastery_Alopex_004', 'mastery'],  // Buff_Mastery_Alopex_004
+  '407775139': ['Alopex: Mastery 4 (no description)', 'mastery'],  // Buff_Mastery_Alopex_004
   '390997520': ['Alopex: Defeating an enemy with your Special grants you +[PROC] Tool Charge and [MAG] stack(s) of Adrenaline.', 'mastery'],  // Buff_Mastery_Alopex_005
-  '424552758': ['Alopex: Buff_Mastery_Alopex_007', 'mastery'],  // Buff_Mastery_Alopex_007
+  '424552758': ['Alopex: Mastery 7 (no description)', 'mastery'],  // Buff_Mastery_Alopex_007
   '609106567': ['Alopex: Dash Attack and Final Strike deal +[DMG] Water Damage.', 'mastery'],  // Buff_Mastery_Alopex_008
-  '592328948': ['Alopex: Buff_Mastery_Alopex_009', 'mastery'],  // Buff_Mastery_Alopex_009
+  '592328948': ['Alopex: Mastery 9 (no description)', 'mastery'],  // Buff_Mastery_Alopex_009
   '1881143825': ['Casey: +[VAR1] Primary Attack area size. +[VAR2] Primary Attack damage.', 'mastery'],  // Buff_Mastery_CaseyJones_001
   '1830810968': ['Casey: +[VAR1] Special Critical Hit chance.', 'mastery'],  // Buff_Mastery_CaseyJones_002
   '1847588587': ['Casey: Special deals an extra [VAR1] Utrom damage.', 'mastery'],  // Buff_Mastery_CaseyJones_003
@@ -886,9 +886,9 @@ const ENHANCEMENTS = {
   '555611072': ['Metalhead: Dash Attack has the Final Strike tag.', 'mastery'],  // Buff_Mastery_Metalhead_001
   '605943929': ['Metalhead: Gain invulnerability for [DUR] after activating Special.', 'mastery'],  // Buff_Mastery_Metalhead_002
   '589166310': ['Metalhead: Increase movement speed by [VAR1] during Special.', 'mastery'],  // Buff_Mastery_Metalhead_003
-  '639499167': ['Metalhead: Buff_Mastery_Metalhead_004', 'mastery'],  // Buff_Mastery_Metalhead_004
-  '622721548': ['Metalhead: Buff_Mastery_Metalhead_005', 'mastery'],  // Buff_Mastery_Metalhead_005
-  '673054405': ['Metalhead: Buff_Mastery_Metalhead_006', 'mastery'],  // Buff_Mastery_Metalhead_006
+  '639499167': ['Metalhead: Mastery 4 (no description)', 'mastery'],  // Buff_Mastery_Metalhead_004
+  '622721548': ['Metalhead: Mastery 5 (no description)', 'mastery'],  // Buff_Mastery_Metalhead_005
+  '673054405': ['Metalhead: Mastery 6 (no description)', 'mastery'],  // Buff_Mastery_Metalhead_006
   '706609643': ['Metalhead: Final Strike projectile moves slower, but has a [VAR1] bigger explosion area.', 'mastery'],  // Buff_Mastery_Metalhead_008
   '689832024': ['Metalhead: +[VAR1] damage to Bosses, MOUSERs, and Super Soldiers.', 'mastery'],  // Buff_Mastery_Metalhead_009
   '1008459690': ['Metalhead: Replaces primary shots with a short range Shotgun that hits twice on Final Strike.', 'mastery'],  // Buff_Mastery_Metalhead_010
@@ -2502,6 +2502,13 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     }
   }
 
+  // Fill the game's runtime placeholders ([VAR1], [DUR], ...) with a readable X
+  function cleanMasteryDesc(s){
+    return s.replace(/\[DUR\](?:\s*seconds\b|s\b)?/gi,'X seconds')
+      .replace(/\[[A-Z0-9]+\]/gi,'X')
+      .replace(/ {2,}/g,' ').trim();
+  }
+
   function buildMasteryGrid(){
     const container=document.getElementById('mastery-grid');
     if(!container)return;
@@ -2574,9 +2581,9 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       {sym:'555611072',name:'Dash Attack has the Final Strike tag.'},
       {sym:'605943929',name:'Gain invulnerability for [DUR] after activating Special.'},
       {sym:'589166310',name:'Increase movement speed by [VAR1] during Special.'},
-      {sym:'639499167',name:'Buff_Mastery_Metalhead_004'},
-      {sym:'622721548',name:'Buff_Mastery_Metalhead_005'},
-      {sym:'673054405',name:'Buff_Mastery_Metalhead_006'},
+      {sym:'639499167',name:'Mastery 4 (no description in game files)'},
+      {sym:'622721548',name:'Mastery 5 (no description in game files)'},
+      {sym:'673054405',name:'Mastery 6 (no description in game files)'},
       {sym:'656276786',name:'Increases base Special Missiles damage by [VAR1].'},
       {sym:'706609643',name:'Final Strike projectile moves slower, but has a [VAR1] bigger explosion area.'},
       {sym:'689832024',name:'+[VAR1] damage to Bosses, MOUSERs, and Super Soldiers.'},
@@ -2586,12 +2593,12 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       {sym:'458107996',name:'+25% Elemental damage'},
       {sym:'508440853',name:'Gain Light Shell and +[MAG] Movement Speed for [DUR] after using Special.'},
       {sym:'491663234',name:'Dashing through an enemy applies Guard Break for [DUR].'},
-      {sym:'407775139',name:'Buff_Mastery_Alopex_004'},
+      {sym:'407775139',name:'Mastery 4 (no description in game files)'},
       {sym:'390997520',name:'Defeating an enemy with your Special grants you +[PROC] Tool Charge and [MAG] stack(s) of Adrenaline.'},
       {sym:'441330377',name:'You have +[MAG] Dashes.'},
-      {sym:'424552758',name:'Buff_Mastery_Alopex_007'},
+      {sym:'424552758',name:'Mastery 7 (no description in game files)'},
       {sym:'609106567',name:'Dash Attack and Final Strike deal +[DMG] Water Damage.'},
-      {sym:'592328948',name:'Buff_Mastery_Alopex_009'}
+      {sym:'592328948',name:'Mastery 9 (no description in game files)'}
     ]},
   {label:'Slash',color:'#22c55e',entries:[
       {sym:'1934088692',name:'Each enemy defeated while Enraged increases its duration by +[VAR].'},
@@ -2640,7 +2647,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
           :`<button class="c-btn" data-isym="${symInt}" data-iact="add"${!hasEnh?' disabled style="opacity:.3;cursor:not-allowed"':''}><img src="media/images/plus.png" alt="+" class="btn-icon" onerror="this.style.display='none';this.nextSibling.style.display='inline'"><span style="display:none;font-size:16px;line-height:1;">+</span></button>`)
           :'<span style="font-family:var(--fm);font-size:9px;color:#444;padding:0 4px;">?</span>';
 
-        row.innerHTML=`<div class="insp-name" style="${isActive?'color:var(--g)':''}">${name}${charsTag}</div>${btnStr}`;
+        row.innerHTML=`<div class="insp-name" style="${isActive?'color:var(--g)':''}">${cleanMasteryDesc(name)}${charsTag}</div>${btnStr}`;
         container.appendChild(row);
       }
     }
@@ -3497,8 +3504,8 @@ document.getElementById('char-grid').addEventListener('click',e=>{
 
 
 // ---- Version / update check (hidden build number; not shown to users) ----
-// SHABBYBUILD format: game version digits + 2-digit editor build. 200001 = game 2.0.0, editor build 01.
-const SHABBYBUILD = 200001;
+// SHABBYBUILD format: major + 2-digit minor + patch + 2-digit bugfix. 201000 = version 2.1.0, bugfix 00.
+const SHABBYBUILD = 201000;
 const VERSION_URL = 'https://raw.githubusercontent.com/Shabbypenguin/TMNT-SF-Saveeditor/main/version.json';
 (function checkForUpdate(){
   try{
