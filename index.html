@@ -1266,18 +1266,18 @@ const INSP_TO_ALTAR = {
   'Slash - Inspiration 2':    '2012606118',
 };
 const INSP_LEVELS = {
-  'Michelangelo - Inspiration 1': ['+5% Attack area & dmg', '+10% Attack area & dmg', '+15% Attack area & dmg'],
-  'Michelangelo - Inspiration 2': ['+5% Multi-Hit', '+10% Multi-Hit', '+15% Multi-Hit'],
-  'Leo - Inspiration 1':          ['+5 Master Strike dmg', '+10 Master Strike dmg', '+15 Master Strike dmg'],
-  'Leo - Inspiration 2':          ['+1 Special charge', '+2 Special charges'],
-  'Raphael - Inspiration 1':      ['+5% Special Crit', '+10% Special Crit', '+15% Special Crit'],
-  'Raphael - Inspiration 2':      ['+3% Atk Crit & Crit Dmg', '+6% Atk Crit & Crit Dmg', '+9% Atk Crit & Crit Dmg'],
-  'Donatello - Inspiration 1':    ['Restore 1 HP/encounter', 'Restore 2 HP/encounter', 'Restore 3 HP/encounter'],
-  'Donatello - Inspiration 2':    ['Tool charges 20% faster', 'Tool charges 40% faster'],
-  'Casey Jones - Inspiration 1':  ['Special Guard Break +1s', 'Special Guard Break +2s', 'Special Guard Break +3s'],
+  'Michelangelo - Inspiration 1': ['+20% Attack area & dmg', '+25% Attack area & dmg', '+30% Attack area & dmg'],
+  'Michelangelo - Inspiration 2': ['+15% Multi-Hit', '+20% Multi-Hit', '+25% Multi-Hit'],
+  'Leo - Inspiration 1':          ['Final Strike triggers a Master Strike', 'Final Strike triggers a Master Strike', 'Final Strike triggers a Master Strike'],
+  'Leo - Inspiration 2':          ['+2 Special charges', '+3 Special charges', '+4 Special charges'],
+  'Raphael - Inspiration 1':      ['+20% Special Crit', '+25% Special Crit', '+30% Special Crit'],
+  'Raphael - Inspiration 2':      ['+9% Atk Crit & Crit Dmg', '+12% Atk Crit & Crit Dmg', '+15% Atk Crit & Crit Dmg'],
+  'Donatello - Inspiration 1':    ['Restore 6 HP/encounter', 'Restore 7 HP/encounter', 'Restore 8 HP/encounter'],
+  'Donatello - Inspiration 2':    ['Tool charges 100% faster', 'Tool charges 120% faster', 'Tool charges 140% faster'],
+  'Casey Jones - Inspiration 1':  ['Special Guard Break +4s', 'Special Guard Break +5s', 'Special Guard Break +6s'],
   'Casey Jones - Inspiration 2':  ['Special: Final Strike +33% Crit', 'Special: Final Strike +66% Crit', 'Special: Final Strike +100% Crit'],
-  'Metalhead - Inspiration 1':    ['Boss kill: upgrade enh, +25 Scrap', 'Boss kill: upgrade enh, +50 Scrap', 'Boss kill: upgrade enh, +75 Scrap'],
-  'Metalhead - Inspiration 2':    ['Tool Guard Break 3s', 'Tool Guard Break 6s', 'Tool Guard Break 9s'],
+  'Metalhead - Inspiration 1':    ['Boss kill: upgrade enh, +35 Scrap', 'Boss kill: upgrade enh, +50 Scrap', 'Boss kill: upgrade enh, +75 Scrap'],
+  'Metalhead - Inspiration 2':    ['Tool Guard Break 4s', 'Tool Guard Break 5s', 'Tool Guard Break 6s'],
   'Alopex - Inspiration 1':       ['+8% Dodge (x2 vs projectiles)', '+10% Dodge (x2 vs projectiles)', '+12% Dodge (x2 vs projectiles)'],
   'Alopex - Inspiration 2':       ['+8% Crit & Move Speed', '+10% Crit & Move Speed', '+12% Crit & Move Speed'],
   'Slash - Inspiration 1': ['+25% Max HP, -10% Move Speed', '+30% Max HP, -10% Move Speed', '+35% Max HP, -10% Move Speed'],
@@ -2093,12 +2093,117 @@ function syncCoop(){
   }
 }
 
+// Generated from game data (overhead.pak2). buff_symbol -> description as the game shows it.
+const MASTERY_DESC = {
+  '458107996': '+25% Elemental damage.',  // Mastery_Alopex_001
+  '508440853': 'Gain Light Shell and +30% Movement Speed for 1.5s after using Special.',  // Mastery_Alopex_002
+  '491663234': 'Dashing through an enemy applies Guard Break for 2s.',  // Mastery_Alopex_003
+  '407775139': '+35% Special damage.',  // Mastery_Alopex_004
+  '390997520': 'Defeating an enemy with your Special grants you +20% Tool Charge and 1 stack(s) of Adrenaline.',  // Mastery_Alopex_005
+  '441330377': 'You have +2 Dashes.',  // Mastery_Alopex_006
+  '424552758': '+15% Primary Attack area size. +15% Primary Attack damage.',  // Mastery_Alopex_007
+  '609106567': 'Dash Attack and Final Strike deal +15 Water Damage.',  // Mastery_Alopex_008
+  '592328948': '+50% Critical Hit damage.',  // Mastery_Alopex_009
+  '1881143825': '+15% Primary Attack area size. +15% Primary Attack damage.',  // Mastery_CaseyJones_001
+  '1830810968': '+20% Special Critical Hit chance.',  // Mastery_CaseyJones_002
+  '1847588587': 'Special deals an extra 30 Utrom damage.',  // Mastery_CaseyJones_003
+  '1931476682': 'Reduces damage received from projectiles and hazards by 75%',  // Mastery_CaseyJones_004
+  '1948254301': '-35% Dash cooldown.',  // Mastery_CaseyJones_005
+  '1897921444': 'Special projectiles bounce between 2 more targets.',  // Mastery_CaseyJones_006
+  '1914699063': 'Dash Attacks deal 15 more damage and apply Guard Break for 3 seconds.',  // Mastery_CaseyJones_007
+  '1730145254': '+30% damage to Bosses, MOUSERs, and Super Soldiers.',  // Mastery_CaseyJones_008
+  '1746922873': 'Special charges 30% faster.',  // Mastery_CaseyJones_009
+  '1155280766': '+50% damage to enemies with a Barrier.',  // Mastery_Common_001
+  '1138503147': '+20% damage to Bosses.',  // Mastery_Common_002
+  '1121725528': '+30% Dash Attack damage. Gain 1 charge of Dash upon defeating an enemy.',  // Mastery_Common_003
+  '177936144': 'For each enemy defeated by your Special, grant all players 1 stack(s) of Adrenaline.',  // Mastery_Coop_Alopex_001
+  '1509367917': 'Your Special Puck now also bounces off players freely without consuming ricochets, granting each a random Light or Dark Shell for 5s.',  // Mastery_Coop_CaseyJones_001
+  '2028291941': 'When using your Tool, the closest player becomes invulnerable for 1s.',  // Mastery_Coop_Donatello_001
+  '835006239': 'When activating your Special, the closest player gains Light Shell for 5s.',  // Mastery_Coop_Leonardo_001
+  '572908884': 'Your Dash Attack projectile applies Overdrive to other players it passes through for 3s.',  // Mastery_Coop_Metalhead_001
+  '-1913748343': 'When using your Special, you and the closest player gain a Torrent Strike stack.',  // Mastery_Coop_Michelangelo_001
+  '620578792': 'When any player lands a critical hit, they have 10% chance to Multi-crit instead.',  // Mastery_Coop_Raphael_001
+  '-1056098512': 'While enraged, other players gain +20% movement speed and +15% damage.',  // Mastery_Coop_Slash_001
+  '1784479633': 'Every other Attack deals 10 Utrom damage.',  // Mastery_Donatello_001
+  '1734146776': '+1 Tool charge(s).',  // Mastery_Donatello_002
+  '1750924395': '+15% all damage dealt.',  // Mastery_Donatello_003
+  '1834812490': 'Special and Tool deals 20 Utrom damage.',  // Mastery_Donatello_004
+  '1851590109': 'Gain invulnerability for 1s after activating Tool.',  // Mastery_Donatello_005
+  '1801257252': 'Activating your Special or Tool makes your next attack a Final Strike.',  // Mastery_Donatello_006
+  '1818034871': '+30% damage to Bosses, Mousers, and Super Soldiers.',  // Mastery_Donatello_007
+  '1633481062': 'Tool charges 30% faster.',  // Mastery_Donatello_008
+  '1650258681': 'Special gains all Dash and Dash Attack bonuses.',  // Mastery_Donatello_009
+  '742154435': 'Defeating an enemy with your Special recharges your Tool.',  // Mastery_Leonardo_001
+  '758932054': '+100% Master Strike damage.',  // Mastery_Leonardo_002
+  '775709673': 'Gain Light Shell for 1s upon a Master Strike.',  // Mastery_Leonardo_003
+  '792487292': 'Activating your Special grants Light Shell for 2s.',  // Mastery_Leonardo_004
+  '809264911': 'Master Strike applies Guard Break for 3.5s.',  // Mastery_Leonardo_005
+  '826042530': 'Special deals 30 Utrom damage.',  // Mastery_Leonardo_006
+  '842820149': 'Special gains all Dash and Dash Attack bonuses',  // Mastery_Leonardo_007
+  '859597768': 'Dash Attack applies Master Strike.',  // Mastery_Leonardo_008
+  '876375387': 'Special charges 30% faster.',  // Mastery_Leonardo_009
+  '555611072': 'Dash Attack has the Final Strike tag.',  // Mastery_Metalhead_001
+  '605943929': 'Gain invulnerability for 0.5s after activating Special.',  // Mastery_Metalhead_002
+  '589166310': 'Increase movement speed by 50% during Special.',  // Mastery_Metalhead_003
+  '639499167': 'Reduces damage received from projectiles and hazards by 75%',  // Mastery_Metalhead_004
+  '622721548': '-35% Dash cooldown.',  // Mastery_Metalhead_005
+  '673054405': '+20% Attack Critical Hit chance.',  // Mastery_Metalhead_006
+  '656276786': 'Increases base Special Missiles damage by 100%.',  // Mastery_Metalhead_007
+  '706609643': 'Final Strike projectile moves slower, but has a 50% bigger explosion area.',  // Mastery_Metalhead_008
+  '689832024': '+30% damage to Bosses, MOUSERs, and Super Soldiers.',  // Mastery_Metalhead_009
+  '1008459690': 'Replaces primary shots with a short range Shotgun that hits twice on Final Strike.',  // Mastery_Metalhead_010
+  '1445359757': '+20% Damage dealt and Move Speed for 3s after defeating an enemy.',  // Mastery_Michelangelo_001
+  '1395026900': '+10% Elemental damage.',  // Mastery_Michelangelo_002
+  '1411804519': '+30% Special area size. Special charges 20% faster.',  // Mastery_Michelangelo_003
+  '1361471662': 'Improve Michelangelo\'s Inspiration: +15% Attack area size. +15% Attack damage.',  // Mastery_Michelangelo_004
+  '1378249281': '+15% chance to trigger Elemental Effects.',  // Mastery_Michelangelo_005
+  '1327916424': '+10% Multi-Hit chance.',  // Mastery_Michelangelo_006
+  '1344694043': '+40% Multi-Hit damage.',  // Mastery_Michelangelo_007
+  '1294361186': 'Reduces damage received from projectiles and hazards by 75%',  // Mastery_Michelangelo_008
+  '1311138805': '-35% Dash cooldown.',  // Mastery_Michelangelo_009
+  '13876708': 'Critical Hits have a 40% chance to Multi-Crit, dealing 300% increased damage.',  // Mastery_Raphael_001
+  '64209565': '+20% Special Critical Hit chance.',  // Mastery_Raphael_002
+  '47431946': '+30% Special damage.',  // Mastery_Raphael_003
+  '-36456149': '+20% Attack Critical Hit chance.',  // Mastery_Raphael_004
+  '-53233768': '+100% Special damage dealt to enemies below 35% health.',  // Mastery_Raphael_005
+  '-2900911': 'Instantly defeat enemies below 10% health.',  // Mastery_Raphael_006
+  '-19678530': '+50% Critical Hit damage.',  // Mastery_Raphael_007
+  '-103566625': '+3% Critical Hit damage for the rest of the encounter, upon defeating an enemy.',  // Mastery_Raphael_008
+  '-120344244': 'Critical Hits have a 20% chance to deal 10 damage of any type of elemental power obtained.',  // Mastery_Raphael_009
+  '1934088692': 'Each enemy defeated while Enraged increases its duration by +1s.',  // Mastery_Slash_001
+  '1984421549': 'Special applies Guard Break for 3.5 seconds.',  // Mastery_Slash_002
+  '1967643930': '+10% Critical Hit chance. Double that while Enraged.',  // Mastery_Slash_003
+  '1883755835': '+20% Elemental Damage on all attacks.',  // Mastery_Slash_004
+  '1866978216': 'All attacks are Final Strikes and deal +30% damage.',  // Mastery_Slash_005
+  '1917311073': 'Tool causes 2 Stacks of Ooze.',  // Mastery_Slash_006
+  '1900533454': 'Activating your Special grants Dark Shell for 4s.',  // Mastery_Slash_007
+  '1816645359': 'For every 5% of Max HP missing, you have +2% Movement Speed.',  // Mastery_Slash_008
+  '1799867740': 'Activating your Special grants Light Shell for 8 seconds.',  // Mastery_Slash_009
+};
+
+// {rooms} = the entry's own roomDuration. Every new boost starts at 4 rooms before bonuses.
+const BOOST_DESC = {
+  '-1340414882': 'Recover 30 health upon entering a new room. Lasts {rooms} rooms.',  // Reward_Boost_001_HealAtStartOfRoom
+  '617543826': '+30% Damage dealt. Lasts {rooms} rooms.',  // Reward_Boost_002_BonusDamage
+  '1009834748': '+30% Global Critical Hit chance. Lasts {rooms} rooms.',  // Reward_Boost_003_BonusCritChance
+  '143260484': '+100% Critical Hit damage. Lasts {rooms} rooms.',  // Reward_Boost_004_BonusCritDamage
+  '-2122367194': '+50% Elemental damage. Lasts {rooms} rooms.',  // Reward_Boost_005_BonusElementalDamage
+  '-274920327': '+40% Move Speed. Lasts {rooms} rooms.',  // Reward_Boost_006_BonusMovespeed
+  '1557023907': '+30% damage to enemies with a Barrier. Lasts {rooms} rooms.',  // Reward_Boost_007_BonusDamageToBarrier
+  '92011809': '+100% Special damage. Lasts {rooms} rooms.',  // Reward_Boost_008_BonusSpecialDamage
+  '-1854552503': '+100% Tool damage. Lasts {rooms} rooms.',  // Reward_Boost_009_BonusToolDamage
+  '1141745441': '+50% Attack damage. Lasts {rooms} rooms.',  // Reward_Boost_010_BonusAttackDamage
+  '-717407322': '+100% Dash Attack damage. Lasts {rooms} rooms.',  // Reward_Boost_011_BonusDashAttackDamage
+  '-1274020767': 'Special charges 50% faster. Lasts {rooms} rooms.',  // Reward_Boost_012_BonusSpecialCharge
+  '1016348431': 'Tool charges 50% faster. Lasts {rooms} rooms.',  // Reward_Boost_013_BonusToolCharge
+};
+
 // Known boosts — name, description. roomDuration is per-instance in the save.
 const BOOSTS = {
   '-1340414882': ['Heal',              'Recover [VAR1] health upon entering a new room. Lasts [VAR2] rooms.',          4],
   '617543826':   ['Damage',            '+[VAR1] Damage dealt. Lasts [VAR2] rooms.',                         4],
   '1009834748':  ['Critical Chance',   '+[VAR1] Global Critical Hit chance. Lasts [VAR2] rooms.',                  4],
-  '143260484':   ['Critical Damage',   '+[VAR1] Critical Hit damage. Lasts [VAR2] rooms.',               9],
+  '143260484':   ['Critical Damage',   '+[VAR1] Critical Hit damage. Lasts [VAR2] rooms.',               4],
   '-2122367194': ['Elemental Damage',  '+[VAR1] Elemental damage. Lasts [VAR2] rooms.',                     4],
   '-274920327':  ['Movement Speed',    '+[VAR1] Move Speed. Lasts [VAR2] rooms.',                       4],
   '1557023907':  ['Barrier Damage',    '+[VAR1] damage to enemies with a Barrier. Lasts [VAR2] rooms.',              4],
@@ -2109,6 +2214,10 @@ const BOOSTS = {
   '-1274020767': ['Special Charge',    'Special charges [VAR1] faster. Lasts [VAR2] rooms.',                  4],
   '1016348431':  ['Tool Charge',       'Tool charges [VAR1] faster. Lasts [VAR2] rooms.',                     4],
 };
+
+function boostDesc(sym,rooms){
+  return BOOST_DESC[sym]?BOOST_DESC[sym].replace(/\{rooms\}/g,rooms):(BOOSTS[sym]?BOOSTS[sym][1]:'');
+}
 
 function renderBoosts(){
   if(!runActive())return;
@@ -2132,12 +2241,12 @@ function renderBoosts(){
     const sym=String(e.buff_symbol);
     const known=BOOSTS[sym];
     const name=known?known[0]:`Unknown boost (${e.buff_symbol})`;
-    const desc=known?known[1]:'';
+    const desc=boostDesc(sym,e.roomDuration);
     const row=document.createElement('div');row.className='enh-row';
     row.innerHTML=`
       <div class="enh-info">
         <div class="enh-name" style="${known?'':'color:var(--mu)'}">${name}</div>
-        ${desc?`<div class="art-desc" style="margin-top:3px;">${desc}</div>`:''}
+        ${desc?`<div class="art-desc" id="boost-desc-${i}" style="margin-top:3px;">${desc}</div>`:''}
         <div class="enh-sym" style="margin-top:3px;"><span style="color:#38bdf8;font-size:10px;text-transform:uppercase;letter-spacing:.5px;">BOOST</span> &middot; buff: ${e.buff_symbol}</div>
       </div>
       <div class="enh-ctrl" style="flex-direction:column;align-items:flex-end;gap:4px;">
@@ -2161,7 +2270,7 @@ function renderBoosts(){
       <option value="custom">Custom (enter buff_symbol)</option>
     </select>
     <input id="boost-custom-sym" type="number" placeholder="buff_symbol" class="stat-val" style="width:130px;display:none;">
-    <input id="boost-dur-input" type="number" value="9" min="1" max="99" class="stat-val" style="width:60px;" title="Room duration">
+    <input id="boost-dur-input" type="number" value="4" min="1" max="99" class="stat-val" style="width:60px;" title="Room duration">
     <button class="add-btn" id="boost-add-btn">+ add boost</button>`;
   container.appendChild(addWrap);
 
@@ -2175,7 +2284,7 @@ function renderBoosts(){
   document.getElementById('boost-add-btn').addEventListener('click',()=>{
     const sel=document.getElementById('boost-add-sym').value;
     const sym=sel==='custom'?parseInt(document.getElementById('boost-custom-sym').value):parseInt(sel);
-    const dur=parseInt(document.getElementById('boost-dur-input').value)||9;
+    const dur=parseInt(document.getElementById('boost-dur-input').value)||4;
     if(isNaN(sym))return;
     // Check if boost already exists — overwrite roomDuration if so
     const existing=save.state.run.enhancements.find(e=>e.buff_symbol===sym&&e.roomDuration>0);
@@ -2199,6 +2308,8 @@ function renderBoosts(){
       const enh=boostEnhs[i];
       enh.roomDuration=Math.max(1,enh.roomDuration+d);
       document.getElementById('boost-dur-'+i).textContent=enh.roomDuration;
+      const descEl=document.getElementById('boost-desc-'+i);
+      if(descEl)descEl.textContent=boostDesc(String(enh.buff_symbol),enh.roomDuration);
       markDirty();return;
     }
     const remBtn=e.target.closest('[data-boost-remove]');
@@ -2663,7 +2774,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
           :`<button class="c-btn" data-isym="${symInt}" data-iact="add"${!hasEnh?' disabled style="opacity:.3;cursor:not-allowed"':''}><img src="media/images/plus.png" alt="+" class="btn-icon" onerror="this.style.display='none';this.nextSibling.style.display='inline'"><span style="display:none;font-size:16px;line-height:1;">+</span></button>`)
           :'<span style="font-family:var(--fm);font-size:9px;color:#444;padding:0 4px;">?</span>';
 
-        row.innerHTML=`<div class="insp-name" style="${isActive?'color:var(--g)':''}">${cleanMasteryDesc(name)}${charsTag}</div>${btnStr}`;
+        row.innerHTML=`<div class="insp-name" style="${isActive?'color:var(--g)':''}">${MASTERY_DESC[String(symInt)]||cleanMasteryDesc(name)}${charsTag}</div>${btnStr}`;
         container.appendChild(row);
       }
     }

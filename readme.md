@@ -155,6 +155,7 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 - **Masteries grid and editing polish.** The Masteries grid no longer shows raw `Buff_Mastery_*` names (entries missing from the game's text get fallback labels) or runtime placeholders (`[VAR1]` etc. are cleaned up for display); SELECT ALL and SELECT TREE skip powers that replace others; tool editing is re-enabled.
 - **Tool fix.** Changing tools now writes a single tool entry, so a swapped tool is no longer overridden in game by the default. Corrected the default tools for Michelangelo, Metalhead and Slash (each was labelled as an Inspiration), and added a warning when a run has more than 128 enhancements.
 - **Safeguards toggle.** A switch in the top bar (on by default at every load) keeps tools, artifacts and locked upgrades within game limits; turn it off to level them past their caps. Power slot rules always apply.
+- **Real values in descriptions.** Mastery, inspiration and reward boost descriptions now use the game's own numbers, decoded from the game data (placeholder tokens resolved). This includes the six masteries that previously had no description, and corrects the inspiration level values.
 
 ### 2026-05-31 — Better save slot information, various fixes, and a backend change to updater.
 
