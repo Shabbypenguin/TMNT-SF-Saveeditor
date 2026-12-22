@@ -92,7 +92,7 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 - SELECT ALL, DESELECT, MAX ALL, ZERO ALL bulk controls
 - Per-tree SELECT TREE toggle
 
-**Tools** CURRENTLY BROKEN — tool editing/injection is disabled while the game's tool handling is being figured out. The tool data is mapped for when it's re-enabled.
+**Tools** Tool editing is enabled again — the game's tool handling is mapped from the game files, and editing enforces at most the hero's default kit tool at Lv1 plus one swapped tool at Lv3.
 - One active tool per run in the game. Selecting a tool swaps it in; your hero's default kit tool is preserved and the swapped tool is set as active. Picking a different tool replaces the previous swap.
 - Default kit tools (one per hero): Leo Shuriken, Michelangelo Taunt, Raphael Turtle Line, Donatello Hardened Shell, Casey Juice, Alopex Kunai, Metalhead Landmines
 - Pool / store tools in the data set: Shuriken Storm, Ooze Shuriken, Fireball, Meteor Storm, Extinction Meteor, Smoke Bomb, Ride the Wave, Water Sweep, Utrom Drone, Utrom Rod, Utrom Shuriken, Attack Drone, Unstable Canister
