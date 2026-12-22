@@ -92,9 +92,9 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 - SELECT ALL, DESELECT, MAX ALL, ZERO ALL bulk controls
 - Per-tree SELECT TREE toggle
 
-**Tools** Tool editing is enabled again — the game's tool handling is mapped from the game files, and editing enforces at most the hero's default kit tool at Lv1 plus one swapped tool at Lv3.
-- One active tool per run in the game. Selecting a tool swaps it in; your hero's default kit tool is preserved and the swapped tool is set as active. Picking a different tool replaces the previous swap.
-- Default kit tools (one per hero): Leo Shuriken, Michelangelo Taunt, Raphael Turtle Line, Donatello Hardened Shell, Casey Juice, Alopex Kunai, Metalhead Landmines
+**Tools** Tool editing is enabled again — the game's tool handling is mapped from the game files, and editing writes exactly one tool entry (level 1–3).
+- One tool per run in the game. Selecting a tool replaces whatever you had, including your hero's default kit tool. The game only loads the first 128 run enhancements, and the editor warns you when a save has more.
+- Default kit tools (one per hero): Leo Shuriken, Michelangelo Taunt, Raphael Turtle Line, Donatello Hardened Shell, Casey Juice, Alopex Kunai, Metalhead Landmines, Slash Extinction Meteor
 - Pool / store tools in the data set: Shuriken Storm, Ooze Shuriken, Fireball, Meteor Storm, Extinction Meteor, Smoke Bomb, Ride the Wave, Water Sweep, Utrom Drone, Utrom Rod, Utrom Shuriken, Attack Drone, Unstable Canister
 - Co-op tools in the data set: Shadow Pact, Sacred Shell, Ring of Fire, Ricochet Star, Deluge of Ooze, Synced Strike, Tether Beam, Bubble Trouble
 
@@ -147,9 +147,10 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 - **Corrected mislabelled power hashes.** Throwing Arts: Chakram, Tool: Utrom Shuriken, Shocking, Spontaneous Combustion, Slippery; Daydreamer added.
 - **Save-format and editing fixes.** No display-only fields are written to saves; desktop saves round-trip the original binary format (floats and key order); slot-switch safety; boost/deselect click bugs; unknown-row edit safety; header zlib detection for large saves; missing stat creation and Shredder totals; automatic backup before restore; hidden power trees and MAX ALL lock handling; artifact swap level clamp; safer media path handling and HTML escaping.
 - **Desktop.** Downloads are enabled in the pywebview window so manual-file Save works.
-- **Rat King arena stats.** Added the missing Rat King arena victory keys (challenges 2-5, completing challenges 1-5, plus gauntlet total, all-brothers and per-brother gauntlet wins for Leonardo, Michelangelo, Raphael and Donatello) to Metalhead's Lab.
+- **Rat King arena stats.** Added the missing Rat King arena victory keys (challenges 2-5, completing challenges 1-5, plus gauntlet total, all-brothers and per-brother gauntlet wins for Leonardo, Michelangelo, Raphael and Donatello) to their own Rat King stats section (after Metalhead's Lab).
 - **Reward boosts.** All 13 reward boosts now have enhancement symbols (FNV of `*Reward_Boost_NNN_...*`) and can be added from the boost dropdown; boost descriptions match the game's Lockit text.
 - **Masteries grid and editing polish.** The Masteries grid no longer shows raw `Buff_Mastery_*` names (entries missing from the game's text get fallback labels) or runtime placeholders (`[VAR1]` etc. are cleaned up for display); SELECT ALL and SELECT TREE skip powers that replace others; tool editing is re-enabled.
+- **Tool fix.** Changing tools now writes a single tool entry, so a swapped tool is no longer overridden in game by the default. Corrected the default tools for Michelangelo, Metalhead and Slash (each was labelled as an Inspiration), and added a warning when a run has more than 128 enhancements.
 
 ### 2026-05-31 — Better save slot information, various fixes, and a backend change to updater.
 
