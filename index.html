@@ -298,6 +298,7 @@ body,.root{background:var(--bg);color:var(--tx);font-family:var(--fb);font-size:
     <button class="tab" data-tab="stats">Stats</button>
   </div>
   <div class="tc active" id="tab-artifacts">
+    <div id="art-equipped" style="margin-bottom:18px;"></div>
     <div class="sec-title"><i class="ti ti-shield" aria-hidden="true"></i>Artifact inventory</div>
     <div id="art-toolbar" style="margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;"></div>
     <div class="art-grid" id="art-grid"></div>
@@ -378,34 +379,6 @@ const ARTIFACTS = {
   '1023615086': ['Ragged Eye Patch',        3, ['+2% Utrom damage per Utrom and Robotics power you possess.','+2.5% Utrom damage per Utrom and Robotics power you possess.','+3% Utrom damage per Utrom and Robotics power you possess.']],
   '-147035029': ['Stylish Pants',           3, ['+10% Crit Chance against enemies afflicted by Ooze or Darkness.','+15% Crit Chance against enemies afflicted by Ooze or Darkness.','+20% Crit Chance against enemies afflicted by Ooze or Darkness.']],
   '-1996602734':['Battered Helmet',         3, ['When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by 15%.','When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by 25%.','When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by 35%.']],
-  // ── UNRELEASED (see UNRELEASED_STATUS) — game Lockit wording, values read from game code ──
-  '-1313559697':['Noisy Pedal',             3, ['When you defeat a boss or miniboss, all players gain +10 Scrap. This effect does not stack.','When you defeat a boss or miniboss, all players gain +20 Scrap. This effect does not stack.','When you defeat a boss or miniboss, all players gain +20 Scrap. This effect does not stack.']],
-  '1069925902': ['Taped-Up Mic',            3, ['You have +5% dodge chance. All players dodge the first hit they would take per room.','You have +10% dodge chance. All players dodge the first hit they would take per room.','You have +15% dodge chance. All players dodge the first hit they would take per room.']],
-  '296996571':  ['Rusty Battery',           3, ['All players have +1 Dash charge(s).','All players have +2 Dash charge(s).','All players have +3 Dash charge(s).']],
-  '2008169652': ["Gigi's Tool",             3, ['Whenever you defeat a MOUSER, they have a 10% chance to reassemble as an ally.','Whenever you defeat a MOUSER, they have a 20% chance to reassemble as an ally.','Whenever you defeat a MOUSER, they have a 30% chance to reassemble as an ally.']],
-  '1270873312': ['Ancient Scroll',          3, ['WIP']], // the game text itself is "WIP"
-  '-1440550791':['Penicillin Pizza',        3, ["You can't heal. Gain +50% Dragon Coins.","You can't heal. Gain +65% Dragon Coins.","You can't heal. Gain +80% Dragon Coins."]],
-}
-
-// In the game files but never released: hidden while safeguards are on, unless the player already has one.
-// symbol -> status line shown under the name.
-const UNRELEASED_STATUS = {
-  '-1313559697': 'Unreleased - untested in-game',
-  '296996571':   'Unreleased - untested in-game',
-  '1069925902':  'Unreleased - only the first-hit dodge appears to work',
-  '2008169652':  'Unreleased - appears to do nothing in-game',
-  '1270873312':  'Unreleased - appears to do nothing in-game',
-  '-1440550791': 'Unreleased - appears to do nothing in-game',
-};
-const UNRELEASED_ARTIFACTS = new Set(Object.keys(UNRELEASED_STATUS));
-// No effect at any level, so never above the normal max while safeguards are on.
-const NO_EFFECT_ARTIFACTS = new Set(['2008169652','1270873312','-1440550791']);
-// Only the main player's inventory / equipped artifact counts, not a co-op player's.
-function artVisible(sym){
-  const s=String(sym);
-  if(!safeguardsEnabled||!UNRELEASED_ARTIFACTS.has(s))return true;
-  const lt=save.state.lifetime;
-  return String(lt.artifact?.artifact_symbol)===s||(lt.artifact_inventory?.artifact_symbols||[]).map(String).includes(s);
 }
 
 // Safeguards: keep tools, artifacts and locked upgrades within game limits. Not persisted.
@@ -478,11 +451,6 @@ const ARTIFACT_FORMULA = {
   '1023615086':  L => `+${_afn(2+0.5*(L-1))}% Utrom damage per Utrom and Robotics power you possess.`,
   '-147035029':  L => `+${_afn(10+5*(L-1))}% Crit Chance against enemies afflicted by Ooze or Darkness.`,
   '-1996602734': L => `When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by ${_afn(15+10*(L-1))}%.`,
-  '-1313559697': L => `When you defeat a boss or miniboss, all players gain +${L>=2?20:10} Scrap. This effect does not stack.`,
-  '1069925902':  L => `You have +${5*L}% dodge chance. All players dodge the first hit they would take per room.`,
-  '296996571':   L => `All players have +${L} Dash charge(s).`,
-  '2008169652':  L => `Whenever you defeat a MOUSER, they have a ${10*L}% chance to reassemble as an ally.`,
-  '-1440550791': L => `You can't heal. Gain +${50+15*(L-1)}% Dragon Coins.`,
 };
 
 // Artifacts whose in-game effect stops scaling at a given level (no benefit above X).
@@ -506,13 +474,10 @@ const ARTIFACT_BENEFIT_CAP = {
   '-147035029': 19,  // Stylish Pants
   '-1216430156': 7,  // Vintage Blowtorch
   '804661233': 8,    // Polar Bear Netsuke
-  '-1313559697': 2,  // Noisy Pedal
-  '1069925902': 1,   // Taped-Up Mic
 };
 function artBenefitCap(sym){ return ARTIFACT_BENEFIT_CAP[String(sym)] || 0; }
 // Limit with safeguards on and overleveling on; never below the normal max.
 function artOverCap(sym){
-  if(NO_EFFECT_ARTIFACTS.has(String(sym))) return artMaxLevel(sym);
   const b=artBenefitCap(sym);
   return b?Math.max(artMaxLevel(sym),b):UNSAFE_MAX;
 }
@@ -1794,7 +1759,7 @@ const UPGRADE_BENEFIT_CAP = {
   '953701167': 50,   // Multi-Hit
   '1548527547': 25,  // Hammertime
   '1538472382': 34,  // Pizza Entree
-  '-1763992616': 35, // Perchance
+  '-1763992616': 50, // Perchance
   '498977639': 50,   // Polish
   '-221974076': 34,  // Double Trouble
   '1356448149': 10,  // Double Double
@@ -2612,6 +2577,29 @@ function renderBoosts(){
   };
 }
 
+function artOptionsHtml(eqSym){
+  const opts=Object.keys(ARTIFACTS).map(s=>`<option value="${s}"${s===eqSym?' selected':''}>${ARTIFACTS[s][0]}</option>`);
+  if(!ARTIFACTS[eqSym]){
+    const lbl=eqSym==='0'||eqSym==='undefined'?'None':'Unknown ('+eqSym+')';
+    opts.unshift(`<option value="${eqSym}" selected>${lbl}</option>`);
+  }
+  return opts.join('');
+}
+
+function equipArtifact(sym){
+  const lt=save&&save.state&&save.state.lifetime; if(!lt) return;
+  if(!lt.artifact) lt.artifact={artifact_symbol:0,level:1};
+  const symInt=parseInt(sym);
+  const inv=lt.artifact_inventory;
+  const idx=inv&&inv.artifact_symbols?inv.artifact_symbols.indexOf(symInt):-1;
+  const owned=idx!==-1?inv.artifact_levels[idx]:undefined;
+  lt.artifact.artifact_symbol=symInt;
+  lt.artifact.level=Math.max(1,Math.min(owned||1,artLevelCap(symInt)));
+  markDirty();
+  renderArtifacts();
+  renderRun();
+}
+
 function renderRun(){
   const el=document.getElementById('run-content');
   if(!runActive()){
@@ -2675,10 +2663,9 @@ function renderRun(){
         <div class="run-card-title">Artifact &amp; Tool</div>
         <div class="run-row"><span class="run-lbl">Artifact</span>
           <select class="run-select" id="run-art-sym">
-            ${Object.keys(ARTIFACTS).filter(artVisible).map(s=>`<option value="${s}"${s===eqSym?' selected':''}>${ARTIFACTS[s][0]}</option>`).join('')}
+            ${artOptionsHtml(eqSym)}
           </select>
         </div>
-        ${UNRELEASED_ARTIFACTS.has(eqSym)?`<div id="run-art-unreleased" style="font-family:var(--fm);font-size:10px;color:var(--r);letter-spacing:.5px;margin-top:2px;">${UNRELEASED_STATUS[eqSym]}</div>`:''}
         <div class="run-row"><span class="run-lbl">Artifact Lv</span><span id="run-art-lv" style="font-family:var(--fm);font-size:13px;color:var(--g)">Lv ${eqArt.level}</span></div>
         <div class="run-row"><span class="run-lbl">Tool</span>
           <select class="run-select" id="run-tool-sym" style="color:#fb923c;">
@@ -2734,6 +2721,8 @@ const POWER_SLOTS = {
   // Ooze Abilities, Flame Abilities, Water Abilities, Utrom Abilities, Shadow Abilities, Power Surge
   dash: [-1364872862, -1917187826, 1938928338, 1765260001, 1357762756, -519913461],
   // Ooze Dash, Flame Dash, Water Dash, Utrom Dash, Shifting Shadow, Wireless Charging
+  shuriken: [-1463821367, -1984093787],
+  // Throwing Arts: Ricochet, Throwing Arts: Chakram
 };
 // Build reverse lookup: buff_symbol -> slot name
 const SYM_TO_SLOT = {};
@@ -2741,9 +2730,7 @@ Object.entries(POWER_SLOTS).forEach(([slot,syms])=>syms.forEach(s=>SYM_TO_SLOT[s
 
 // Tag-based mutual exclusions — picking one removes the other
 // Each inner array is a group where only one can be active
-const POWER_EXCLUSIONS = [
-  [-1463821367, -1984093787],  // Throwing Arts: Ricochet vs Chakram
-];
+const POWER_EXCLUSIONS = [];
 
 // Powers that replace others (slot or tag exclusive): skipped by the bulk select buttons
 function isReplacementPower(name){
@@ -3084,7 +3071,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     const noEnh=active?false:!hasEnhSym(sym||'');
     const symStr=active?` &middot; buff: ${eObj.buff_symbol}`:'';
     const slot=sym?SYM_TO_SLOT[parseInt(sym)]:null;
-    const SLOT_COLORS={'strike':'#60a5fa','charged':'#c084fc','abilities':'#34d399','dash':'#facc15'};
+    const SLOT_COLORS={'strike':'#60a5fa','charged':'#c084fc','abilities':'#34d399','dash':'#facc15','shuriken':'#f472b6'};
     const slotColor=slot?(SLOT_COLORS[slot]||'#888'):'#888';
     const slotLabel=slot?`<span style="font-family:var(--fm);font-size:10px;color:${slotColor};font-weight:500;margin-left:6px;opacity:.9;">&ndash; ${slot}</span>`:'';
     const slotConflict=!active&&slot&&run.enhancements.some(e=>POWER_SLOTS[slot]&&POWER_SLOTS[slot].includes(e.buff_symbol)&&e.buff_symbol!==parseInt(sym)&&e.roomDuration===0);
@@ -3216,6 +3203,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       const symEntry=Object.entries(ENHANCEMENTS).find(([s,v])=>v[0]===name&&v[1]==='power');
       if(!symEntry)return;
       const symInt=parseInt(symEntry[0]);
+      if(!useSelection&&SYM_TO_SLOT[symInt])return;  // don't auto-pick slot powers (strike/charged/abilities/dash)
       if(!hasEnhSym(symInt))return;
       if(run.enhancements.some(e=>e.buff_symbol===symInt&&e.roomDuration===0))return;
       if(wouldConflict(symInt))return;
@@ -3316,16 +3304,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     else{rs.lucky_dice.value=total;if(rs.lucky_dice.values?.length)rs.lucky_dice.values[0].value=total;}
     markDirty();});
   document.getElementById('run-art-sym').addEventListener('change',e=>{
-    const sym=parseInt(e.target.value);
-    const inv=lt.artifact_inventory;
-    const owned=inv.artifact_levels[inv.artifact_symbols.indexOf(sym)];  // undefined if not owned
-    const rerender=[eqArt.artifact_symbol,sym].some(s=>UNRELEASED_ARTIFACTS.has(String(s)));
-    eqArt.artifact_symbol=sym;
-    const cap=artLevelCap(sym);
-    eqArt.level=Math.max(1,Math.min(owned||1,cap));
-    document.getElementById('run-art-lv').textContent='Lv '+eqArt.level;
-    markDirty();
-    if(rerender){renderArtifacts();renderRun();}});
+    equipArtifact(e.target.value);});
   document.getElementById('run-tool-sym').addEventListener('change',e=>{
     const sym=parseInt(e.target.value);
     const hasSel=e.target.value!=='';
@@ -3409,10 +3388,33 @@ function renderRoomSequence(){
 }
 
 function renderArtifacts(){
-  const inv=save.state.lifetime.artifact_inventory;
+  const lt=save.state.lifetime;
+  const inv=lt.artifact_inventory;
   const owned=inv.artifact_symbols.map(String);
   const ownedLvl={};owned.forEach((s,i)=>ownedLvl[s]=inv.artifact_levels[i]);
-  const missing=Object.keys(ARTIFACTS).filter(s=>!owned.includes(s)&&artVisible(s));
+  const missing=Object.keys(ARTIFACTS).filter(s=>!owned.includes(s));
+  const eqArt=lt.artifact||{artifact_symbol:0,level:1};
+  const eqSym=String(eqArt.artifact_symbol);
+  const eqEl=document.getElementById('art-equipped');
+  if(eqEl){
+    const eqImg=`media/images/${Math.abs(parseInt(eqSym)||0)}.png`;
+    eqEl.innerHTML=`
+      <div class="sec-title"><i class="ti ti-shield-check" aria-hidden="true"></i>Equipped artifact</div>
+      <div class="run-card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;">
+        <div class="art-icon" style="width:40px;height:40px;"><img src="${eqImg}" alt="" style="width:36px;height:36px;object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><i class="ti ti-shield" aria-hidden="true" style="font-size:20px;color:var(--g);display:none;width:100%;height:100%;align-items:center;justify-content:center;"></i></div>
+        <div style="flex:1;min-width:200px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <select class="run-select" id="art-eq-sym" style="width:auto;min-width:210px;text-align:left;">
+              ${artOptionsHtml(eqSym)}
+            </select>
+            <span id="art-eq-lv" style="font-family:var(--fm);font-size:13px;color:var(--g);">Lv ${eqArt.level||1}</span>
+          </div>
+        </div>
+      </div>`;
+    document.getElementById('art-eq-sym').addEventListener('change',e=>{
+      equipArtifact(e.target.value);
+    });
+  }
   const grid=document.getElementById('art-grid');grid.innerHTML='';
   const toolbar=document.getElementById('art-toolbar');
   if(toolbar){
@@ -3456,18 +3458,18 @@ function renderArtifacts(){
     d.innerHTML=`
       <div class="art-icon"><img src="${imgSrc}" alt="" style="width:40px;height:40px;object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><i class="ti ti-${isOwned?'shield':'lock'}" aria-hidden="true" style="font-size:22px;color:${isOwned?'var(--g)':'var(--y)'};display:none;width:100%;height:100%;align-items:center;justify-content:center;"></i></div>
       <div class="art-info">
-        <div class="art-name">${name}</div>
-        ${UNRELEASED_ARTIFACTS.has(sym)?`<div id="art-unreleased-${sym}" style="font-family:var(--fm);font-size:10px;color:var(--r);letter-spacing:.5px;margin-top:2px;">${UNRELEASED_STATUS[sym]}</div>`:''}
+        <div class="art-name">${name}${sym===eqSym?' <span style="font-family:var(--fm);font-size:10px;color:var(--g);border:1px solid rgba(76,175,80,.4);padding:1px 6px;border-radius:3px;margin-left:6px;vertical-align:middle;">EQUIPPED</span>':''}</div>
         ${isOwned?bTag:''}
         <div class="art-desc" id="desc${sym}">${desc}</div>
         <div class="art-id">${sym} &middot; max Lv ${maxLv}</div>
       </div>
-      <div class="art-ctrl">
+      <div class="art-ctrl" style="flex-wrap:wrap;justify-content:flex-end;">
         ${isOwned?`
           <button class="lv-btn" data-s="${sym}" data-d="-1" title="decrease level"><img src="media/images/minus.png" alt="-" class="btn-icon" onerror="this.style.display=&apos;none&apos;;this.nextSibling.style.display=&apos;inline&apos;" ><span style="display:none;font-size:16px;line-height:1;pointer-events:none;">-</span></button>
           <span class="lv-disp" id="lv${sym}">Lv ${lv}</span>
           <button class="lv-btn" data-s="${sym}" data-d="1" title="increase level"><img src="media/images/plus.png" alt="+" class="btn-icon" onerror="this.style.display=&apos;none&apos;;this.nextSibling.style.display=&apos;inline&apos;" ><span style="display:none;font-size:16px;line-height:1;pointer-events:none;">+</span></button>
         `:`<button class="add-btn" data-s="${sym}" data-action="add">+ add</button>`}
+        ${sym!==eqSym?`<button class="adv-toggle" data-s="${sym}" data-action="equip" style="margin:0;padding:4px 9px;font-size:11px;">equip</button>`:''}
       </div>`;
     grid.appendChild(d);
   };
@@ -3897,6 +3899,7 @@ document.getElementById('ss').addEventListener('input',renderGlobalStats);
 document.getElementById('art-grid').addEventListener('click',e=>{
   if(!save)return;
   const add=e.target.closest('[data-action="add"]');
+  const eq=e.target.closest('[data-action="equip"]');
   const lb=e.target.closest('.lv-btn');
   const inv=save.state.lifetime.artifact_inventory;
   if(add){
@@ -3906,6 +3909,9 @@ document.getElementById('art-grid').addEventListener('click',e=>{
     inv.artifact_levels.push(1);
     coopAddArtifact(symInt,1);
     markDirty();render();
+  }
+  if(eq){
+    equipArtifact(eq.dataset.s);
   }
   if(lb){
     const sym=lb.dataset.s,dir=parseInt(lb.dataset.d);
@@ -3924,6 +3930,12 @@ document.getElementById('art-grid').addEventListener('click',e=>{
       const lv=dir>0?Math.min(cap,newLv):newLv;
       inv.artifact_levels[idx]=lv;
       coopSetLevel(symInt,lv);
+      const eqArt=save.state.lifetime.artifact;
+      if(eqArt&&eqArt.artifact_symbol===symInt){
+        eqArt.level=lv;
+        const eqLvEl=document.getElementById('art-eq-lv');if(eqLvEl)eqLvEl.textContent='Lv '+lv;
+        const runLvEl=document.getElementById('run-art-lv');if(runLvEl)runLvEl.textContent='Lv '+lv;
+      }
       const lvEl=document.getElementById('lv'+sym);if(lvEl)lvEl.textContent='Lv '+lv;
       const descEl=document.getElementById('desc'+sym);if(descEl)descEl.textContent=artDesc(sym,lv);
       const bEl=document.getElementById('art-benefit-'+sym);
