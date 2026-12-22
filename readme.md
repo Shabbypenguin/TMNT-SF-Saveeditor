@@ -75,11 +75,17 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 
 ## What you can edit
 
+### Safeguards
+- **Safeguards toggle** in the top bar (enabled by default) keeps tools, artifacts, and locked upgrades within safe in-game limits
+- **Auto-detection on load:** loading a save with safe overlevels turns on the matching overleveling toggle while keeping Safeguards enabled; loading a save with unsafe overlevels (tools, artifacts, or locked upgrades past their game limit) starts with Safeguards disabled
+- Turning Safeguards back on clamps tools, artifacts, and locked upgrades back to their limits (power slot rules always apply)
+
 ### Artifacts tab
+- View and change your **Equipped artifact** right at the top of the tab (works even when no run is in progress) or click `equip` on any artifact card
 - Add any artifact to your inventory (starts at Lv 1)
 - Remove an artifact by decreasing its level below 1
-- Adjust level between 1 and the artifact's max using +/−
-- With Safeguards disabled (toggle in the top bar), artifact levels can go past their max
+- Adjust level between 1 and the artifact's max using +/−, or use **zero all artifacts** / **max all artifacts**
+- Toggle **overleveling** — with Safeguards on, overleveled artifacts stop at their effective in-game benefit cap (up to 99 for uncapped ones) and show a warning tag at/above the cap; with Safeguards off, all artifacts can go up to 99
 
 ### Current Run tab
 
@@ -87,10 +93,10 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 - Full power grid across all trees: Astral (Dark), Astral (Light), Flame, Ninja, Ooze, Robotics, Robotics & Flame, Utrom, Utrom & Robotics, Water, and Legendary, plus a Co-op tree
 - 134 solo powers and 24 co-op powers mapped with correct enhancement symbols — upgrades apply properly in-game
 - Co-op powers are viewable and injectable from the Co-op tree. MAX ALL injects solo powers only; add co-op powers individually with their + button
-- Slot enforcement: picking a Strike/Abilities/Dash/Charged power automatically removes the conflicting one
-- Level powers from Lv 1 to Lv 3
+- Slot enforcement: picking a Strike, Charged, Abilities, Dash, or Shuriken (Throwing Arts) power automatically removes the conflicting one
+- Level powers up to their real in-game max (Lv 1 or Lv 3 depending on the power)
 - Conflict indicator shows which power will be replaced before you commit
-- SELECT ALL, DESELECT, MAX ALL, ZERO ALL bulk controls
+- SELECT ALL, DESELECT, MAX ALL, ZERO ALL bulk controls (**MAX ALL** skips auto-picking slot powers so you can choose them yourself, while still maxing any you already have or explicitly select)
 - Per-tree SELECT TREE toggle
 
 **Tools** Tool editing is enabled again — the game's tool handling is mapped from the game files, and editing writes exactly one tool entry (level 1–3).
@@ -107,7 +113,9 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 
 **Other**
 - Adjust scrap, dice, revives, and HP for the current run
-- Set active artifact
+- Set active artifact and tool (with live tool descriptions by level)
+- Edit the upcoming **Room sequence** (reward and portal choices)
+- Add, adjust duration, or remove **Reward boosts** (all 13 boosts supported)
 
 ### Stats tab
 
@@ -129,7 +137,7 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 - View Dragon and Dreamer altar upgrades and set levels
 - Zero out all upgrades
 - Max all upgrades
-- Toggle overleveling — uncapped upgrades go as high as level 99, while locked upgrades (inspirations and similar) stay capped at their real in-game max while Safeguards are enabled
+- Toggle overleveling — with Safeguards on, upgrades with a known benefit cap stop at that cap (e.g. Perchance 50, Polish/Critical Chance/Multi-Hit 50, Double Trouble 34) while uncapped upgrades go up to 99, and locked upgrades (inspirations and similar) stay at their real in-game max
 - With Safeguards disabled, every upgrade (locked ones included) can go past its cap, and max all sets every upgrade to 99
 
 ---
@@ -143,6 +151,12 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 ---
 
 ## Changelog
+
+### 2.1.0 (latest) — Equipped artifact selector, Perchance cap & slot power polish
+
+- **Equipped artifact selector on Artifacts tab.** Added an **Equipped artifact** bar at the top of the **Artifacts** tab (plus `EQUIPPED` badges and `equip` buttons on each card) so you can equip any artifact from the lair without needing an active run; stays synced with the **Current Run** tab.
+- **Throwing Arts (`shuriken`) slot tag & MAX ALL POWERS polish.** Throwing Arts: Ricochet and Throwing Arts: Chakram now display a `– shuriken` slot tag, and **MAX ALL POWERS** skips auto-picking any slot power (`strike`, `charged`, `abilities`, `dash`, `shuriken`) unless selected, while still maxing ones you already have.
+- **Perchance cap raised to 50.** Raised Perchance's overleveling benefit cap from 35 to 50.
 
 ### 2.1.0 (2026-12-22) — Full symbol mapping, co-op content, and save-format fixes
 
@@ -205,16 +219,24 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 
 ## Screenshots
 
-<img width="1767" height="1257" alt="TMNT1" src="https://github.com/user-attachments/assets/ec98162f-4367-4ee0-927f-33afe5dd5636" />
+![Artifacts tab](media/screenshots/tmnt1.png)
 
 ---
 
-<img width="1767" height="1257" alt="TMNT2" src="https://github.com/user-attachments/assets/e095634c-3451-4998-857f-d9378cd9fbcb" />
+![Current Run tab](media/screenshots/tmnt2.png)
 
 ---
 
-<img width="1767" height="1257" alt="TMNT3" src="https://github.com/user-attachments/assets/415b1d4d-e942-4ee3-a1a3-e800396430a0" />
+![Current Run — Powers](media/screenshots/tmnt_powers.png)
 
 ---
 
-<img width="1767" height="1257" alt="TMNT4" src="https://github.com/user-attachments/assets/f66b78fa-34bc-41ae-9ec7-bf7d709f662b" />
+![Current Run — Inspirations & Masteries](media/screenshots/tmnt_insp_mastery.png)
+
+---
+
+![Upgrades tab](media/screenshots/tmnt3.png)
+
+---
+
+![Stats tab](media/screenshots/tmnt4.png)
