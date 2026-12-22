@@ -1108,7 +1108,7 @@ const STAT_SECTIONS = [
     ['stat_receivedallies_largemousers','Allies: large mousers'],['stat_receivedallies_supersoldier','Allies: super soldiers'],
     ['stat_allies_killedby_mousers','Allies killed by mousers'],
   ]},
-  {title:"Metalhead's Lab", keys:[
+  {title:"Metalhead's Lab", color:'#f5bb0b', keys:[
     ['stat_arena_victories','Total victories'],
     ['stat_arena_victories_sewers','Sewers total'],['stat_arena_victories_sewers_challenge_one','Sewers challenge 1'],
     ['stat_arena_victories_sewers_challenge_two','Sewers challenge 2'],['stat_arena_victories_sewers_challenge_three','Sewers challenge 3'],['stat_arena_victories_sewers_challenge_four','Sewers challenge 4'],
@@ -1118,7 +1118,7 @@ const STAT_SECTIONS = [
     ['stat_arena_victories_city_challenge_two','City challenge 2'],['stat_arena_victories_city_challenge_three','City challenge 3'],['stat_arena_victories_city_challenge_four','City challenge 4'],
     ['stat_prestige_celebration','Prestige celebrations'],
   ]},
-  {title:'Rat King', keys:[
+  {title:'Rat King', color:'#ef4444', keys:[
     ['stat_arena_victories_ratking','Rat King total'],['stat_arena_victories_ratking_challenge_one','Rat King challenge 1'],
     ['stat_arena_victories_ratking_challenge_two','Rat King challenge 2'],['stat_arena_victories_ratking_challenge_three','Rat King challenge 3'],['stat_arena_victories_ratking_challenge_four','Rat King challenge 4'],
     ['stat_arena_victories_ratking_challenge_five','Rat King challenge 5'],['stat_arena_victories_ratking_gauntlet','Rat King gauntlet total'],['stat_arena_victories_ratking_gauntlet_all_brothers','Gauntlet - all brothers'],
@@ -3210,7 +3210,7 @@ function renderBossStats(){
     grid.appendChild(c1);
   });
 
-  addBossSection('Boss - Shredder','#ef4444',grid=>{
+  addBossSection('Boss - Shredder','#a855f7',grid=>{
     const c1=document.createElement('div');c1.className='boss-card';
     c1.innerHTML=`<div class="boss-card-title">Results</div>
       ${bossRow('Victories (total - computed)','stat_shredder_victory',false)}
@@ -3285,7 +3285,7 @@ function renderGlobalStats(){
       return k.includes(filter)||l.toLowerCase().includes(filter);
     });
     if(!rows.length)return;
-    const sec=collapsible(section.title,'var(--mu)',body=>{
+    const sec=collapsible(section.title,section.color||'var(--mu)',body=>{
       const list=document.createElement('div');list.className='stat-list';body.appendChild(list);
       rows.forEach(([k,l])=>{
         const val=st[k]&&st[k].value!==undefined?Math.round(st[k].value):0;
