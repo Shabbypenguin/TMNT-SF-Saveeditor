@@ -69,7 +69,7 @@ pyinstaller flask/TMNTSF_SaveEditor.spec
 
 The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-contained — the editor, all images, and the Python runtime are bundled inside. Copy it anywhere and run it.
 
-> **Note:** The spec file expects `index.html` and `media/` to be in the repo root (one level above `tool-src/`). Do not move things around.
+> **Note:** The spec lives at `flask/TMNTSF_SaveEditor.spec` and expects `index.html` and `media/` in the repo root. Do not move things around.
 
 ---
 
@@ -83,23 +83,25 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 ### Current Run tab
 
 **Powers**
-- Full power grid across all trees: Flame, Water, Ooze, Ninja, Utrom, Robotics, Astral Light, Astral Dark, Legendary, and Dash
-- 132 powers mapped with correct enhancement symbols — upgrades apply properly in-game
+- Full power grid across all trees: Astral (Dark), Astral (Light), Flame, Ninja, Ooze, Robotics, Robotics & Flame, Utrom, Utrom & Robotics, Water, and Legendary, plus a Co-op tree
+- 134 solo powers and 24 co-op powers mapped with correct enhancement symbols — upgrades apply properly in-game
+- Co-op powers are viewable and injectable from the Co-op tree. MAX ALL injects solo powers only; add co-op powers individually with their + button
 - Slot enforcement: picking a Strike/Abilities/Dash/Charged power automatically removes the conflicting one
 - Level powers from Lv 1 to Lv 3
 - Conflict indicator shows which power will be replaced before you commit
 - SELECT ALL, DESELECT, MAX ALL, ZERO ALL bulk controls
 - Per-tree SELECT TREE toggle
 
-**Tools** CURRENTLY BROKEN, THE WAY THE GAME HANDLES IT ISNT AS CLEAN OR AS EASY AS I THOUGHT
-- One active tool per run. Selecting a tool swaps it in; the editor mirrors the game exactly — your hero's default kit tool is preserved and the swapped tool is set as active. Picking a different tool replaces the previous swap.
+**Tools** CURRENTLY BROKEN — tool editing/injection is disabled while the game's tool handling is being figured out. The tool data is mapped for when it's re-enabled.
+- One active tool per run in the game. Selecting a tool swaps it in; your hero's default kit tool is preserved and the swapped tool is set as active. Picking a different tool replaces the previous swap.
 - Default kit tools (one per hero): Leo Shuriken, Michelangelo Taunt, Raphael Turtle Line, Donatello Hardened Shell, Casey Juice, Alopex Kunai, Metalhead Landmines
-- Pool / store tools selectable as swaps: Shuriken Storm, Ooze Shuriken, Fireball, Meteor Storm, Smoke Bomb, Ride the Wave, Water Sweep, Utrom Drone, Utrom Rod, Utrom Shuriken, Attack Drone, Unstable Canister
+- Pool / store tools in the data set: Shuriken Storm, Ooze Shuriken, Fireball, Meteor Storm, Extinction Meteor, Smoke Bomb, Ride the Wave, Water Sweep, Utrom Drone, Utrom Rod, Utrom Shuriken, Attack Drone, Unstable Canister
+- Co-op tools in the data set: Shadow Pact, Sacred Shell, Ring of Fire, Ricochet Star, Deluge of Ooze, Synced Strike, Tether Beam, Bubble Trouble
 
 **Inspirations & Masteries**
-- All 14 character inspirations (2 per hero) injectable with correct altar sync
+- All 16 character inspirations (2 per hero: Leonardo, Michelangelo, Raphael, Donatello, Casey Jones, Alopex, Metalhead, Slash) injectable with correct altar sync
 - Inspiration levels are read by the game from your Dragon Coin altar upgrades, not the run entry — the editor edits the altar level that actually applies
-- Confirmed masteries for multiple heroes plus shared masteries (Dash Attack, Special charges 30% faster, Crit Damage, Barrier Damage, and more)
+- Shared masteries, every hero's masteries, and 8 co-op masteries (one per hero) are mapped and shown in the Masteries grid with enhancement symbols — Dash Attack, Special charges 30% faster, Crit Damage, Barrier Damage, and more
 
 **Other**
 - Adjust scrap, dice, revives, and HP for the current run
@@ -133,11 +135,18 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 
 - The editor preserves the original save's binary format exactly — header, MD5 checksum, size fields, and zlib compression are all recalculated correctly on export
 - Power injection writes the correct `enhancement_symbol` for each power so in-game upgrade rooms display and apply properly
-- All buff_syms and enh_syms were sourced from live save files, not decompiles — several decompile IDs were wrong and have been corrected
+- Buff symbols are signed 32-bit FNV-1a hashes of the game's `Buff_*` symbol strings; enhancement symbols are signed 32-bit FNV-1a hashes of the star-wrapped `*PowerSelect_*` strings found in `TMNTSF.exe` and `PackData\overhead.pak2`. Display names and descriptions come from the game's Lockit table (`PackData\overhead.pak2`); the mapping is cross-checked against live saves
 
 ---
 
 ## Changelog
+
+### 2026-12-22 — Full symbol mapping, co-op content, and save-format fixes
+
+- **Full symbol mapping from game files.** Every power, tool, inspiration and mastery is mapped from the game's symbol tables and Lockit descriptions, including 24 co-op powers, 8 co-op tools, 8 co-op masteries, Slash affinities/inspirations, and display names/descriptions.
+- **Corrected mislabelled power hashes.** Throwing Arts: Chakram, Tool: Utrom Shuriken, Shocking, Spontaneous Combustion, Slippery; Daydreamer added.
+- **Save-format and editing fixes.** No display-only fields are written to saves; desktop saves round-trip the original binary format (floats and key order); slot-switch safety; boost/deselect click bugs; unknown-row edit safety; header zlib detection for large saves; missing stat creation and Shredder totals; automatic backup before restore; hidden power trees and MAX ALL lock handling; artifact swap level clamp; safer media path handling and HTML escaping.
+- **Desktop.** Downloads are enabled in the pywebview window so manual-file Save works.
 
 ### 2026-05-31 — Better save slot information, various fixes, and a backend change to updater.
 
