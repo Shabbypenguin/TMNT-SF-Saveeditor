@@ -190,6 +190,9 @@ body,.root{background:var(--bg);color:var(--tx);font-family:var(--fb);font-size:
 .save-btn:hover{background:#66bb6a;}
 .save-btn:active{transform:scale(.97);}
 .save-btn:disabled{background:#2a2a2a;color:#555;cursor:not-allowed;}
+.save-btn.unsafe:not(:disabled){background:var(--r);color:#fff;}
+.save-btn.unsafe:not(:disabled):hover{background:#ef5350;}
+.safeguard-warning{color:var(--r);font-weight:700;font-family:var(--fm);font-size:13px;}
 .status{font-family:var(--fm);font-size:13px;color:var(--mu);}
 .status.ok{color:var(--g);}
 .status.err{color:var(--r);}
@@ -321,6 +324,7 @@ body,.root{background:var(--bg);color:var(--tx);font-family:var(--fb);font-size:
   </div>
   <div class="save-bar">
     <button class="save-btn" id="save-btn" disabled>EXPORT SAVE</button>
+    <span id="safeguard-save-warning" class="safeguard-warning" style="display:none">⚠ Game stability cannot be promised while safeguards are disabled.</span>
     <span class="status" id="status">load a file to begin</span>
   </div>
 </div>
@@ -377,14 +381,36 @@ const ARTIFACTS = {
 
 // Safeguards: keep tools, artifacts and locked upgrades within game limits. Not persisted.
 let safeguardsEnabled=true;
-const UNSAFE_MAX=99999;
-document.getElementById('safeguards-toggle').addEventListener('click',e=>{
+let pendingOverlevelDetect=false;
+const UNSAFE_MAX=99;
+function updateSafeguardsUI(){
+  const btn=document.getElementById('safeguards-toggle');
+  if(btn){
+    btn.classList.toggle('off',!safeguardsEnabled);
+    btn.setAttribute('aria-pressed',String(safeguardsEnabled));
+    btn.textContent=safeguardsEnabled?'✔ Safeguards enabled':'⚠ Safeguards disabled';
+    btn.title=safeguardsEnabled?'Safeguards on: tools, artifacts and locked upgrades stay within game limits. Click to disable.':'Safeguards off: levels can exceed game limits. Click to enable.';
+  }
+  const saveBtn=document.getElementById('save-btn');
+  if(saveBtn)saveBtn.classList.toggle('unsafe',!safeguardsEnabled);
+  const warn=document.getElementById('safeguard-save-warning');
+  if(warn)warn.style.display=safeguardsEnabled?'none':'';
+}
+updateSafeguardsUI();
+document.getElementById('safeguards-toggle').addEventListener('click',()=>{
+  const wasEnabled=safeguardsEnabled;
   safeguardsEnabled=!safeguardsEnabled;
-  const btn=e.currentTarget;
-  btn.classList.toggle('off',!safeguardsEnabled);
-  btn.setAttribute('aria-pressed',String(safeguardsEnabled));
-  btn.textContent=safeguardsEnabled?'✔ Safeguards enabled':'⚠ Safeguards disabled';
-  btn.title=safeguardsEnabled?'Safeguards on: tools, artifacts and locked upgrades stay within game limits. Click to disable.':'Safeguards off: levels can exceed game limits. Click to enable.';
+  updateSafeguardsUI();
+  if(!wasEnabled&&safeguardsEnabled&&save){
+    const clamped=clampOverlevelsToGameLimits();
+    if(clamped>0){
+      markDirty();
+      render();
+      setStatus(`safeguards enabled — clamped ${clamped} over-levelled value(s)`,'ok');
+      return;
+    }
+  }
+  if(save)renderUpgrades();
 });
 
 function artMaxLevel(sym){ return (ARTIFACTS[sym]||[null,6])[1]; }
@@ -1334,7 +1360,7 @@ function loadSaveBytes(buf){
   const floats=new Set();
   buildFloatPaths(JSON.parse(js),'',floats,js);
   stripDisplayLevel(parsed);
-  save=parsed;rawBuf=buf;zlibOff=zOff;origFloatPaths=floats;dirty=false;
+  save=parsed;rawBuf=buf;zlibOff=zOff;origFloatPaths=floats;dirty=false;pendingOverlevelDetect=true;
 }
 
 // Older builds wrote a display-only _displayLevel key into exported saves; remove it
@@ -1484,6 +1510,7 @@ function bossRow(label, key, editable, extraClass){
 
 
 function render(){
+  if(pendingOverlevelDetect){pendingOverlevelDetect=false;detectOverlevelsOnLoad();}
   document.getElementById('dz').style.display='none';
   document.getElementById('editor').classList.add('active');
   document.getElementById('save-btn').disabled=false;
@@ -1588,6 +1615,52 @@ const UPGRADE_OBSERVED_MAX = {
 
 let upgradeAdvanced=false;
 
+function upgradeCap(sym){
+  const s=String(sym);
+  const known=UPGRADE_LOOKUP[s];
+  return known?known[2]:(UPGRADE_OBSERVED_MAX[s]||0);
+}
+function upgradeLocked(sym){
+  const known=UPGRADE_LOOKUP[String(sym)];
+  return !!(known&&known[4]===true);
+}
+function detectOverlevelsOnLoad(){
+  let unsafeOver=false,safeOver=false;
+  if(!save||!save.state)return;
+  const lt=save.state.lifetime,run=save.state.run;
+  const toolOver=e=>e&&enhCat(e.buff_symbol)==='tool'&&e.roomDuration===0&&e.level>3;
+  if(run&&run.enhancements&&run.enhancements.some(toolOver))unsafeOver=true;
+  if(run&&(save.state.coop||[]).some(c=>c&&c.run&&c.run.hero===run.hero&&c.run.enhancements&&c.run.enhancements.some(toolOver)))unsafeOver=true;
+  const inv=lt&&lt.artifact_inventory;
+  if(inv&&inv.artifact_symbols)inv.artifact_symbols.forEach((sym,i)=>{if(inv.artifact_levels[i]>artMaxLevel(sym))unsafeOver=true;});
+  const eqArt=lt&&lt.artifact;
+  if(eqArt&&eqArt.artifact_symbol&&eqArt.level>artMaxLevel(eqArt.artifact_symbol))unsafeOver=true;
+  if(lt&&lt.upgrades)lt.upgrades.forEach(u=>{if(u.level>upgradeCap(u.buff_symbol)){if(upgradeLocked(u.buff_symbol))unsafeOver=true;else safeOver=true;}});
+  safeguardsEnabled=!unsafeOver;
+  upgradeAdvanced=safeOver;
+  updateSafeguardsUI();
+}
+function clampOverlevelsToGameLimits(){
+  if(!save||!save.state)return 0;
+  let clamped=0;
+  const lt=save.state.lifetime,run=save.state.run;
+  if(run&&run.enhancements)run.enhancements.forEach(e=>{if(e&&enhCat(e.buff_symbol)==='tool'&&e.roomDuration===0&&e.level>3){e.level=3;clamped++;}});
+  const inv=lt&&lt.artifact_inventory;
+  if(inv&&inv.artifact_symbols)inv.artifact_symbols.forEach((sym,i)=>{
+    const cap=artMaxLevel(sym);
+    if(inv.artifact_levels[i]>cap){
+      inv.artifact_levels[i]=cap;clamped++;
+      coopInvs().forEach(cin=>{const idx=cin.artifact_symbols.indexOf(sym);if(idx!==-1&&cin.artifact_levels[idx]>cap)clamped++;});
+      coopSetLevel(sym,cap);
+    }
+  });
+  coopInvs().forEach(cin=>cin.artifact_symbols.forEach((sym,i)=>{const cap=artMaxLevel(sym);if(cin.artifact_levels[i]>cap){cin.artifact_levels[i]=cap;clamped++;}}));
+  const eqArt=lt&&lt.artifact;
+  if(eqArt&&eqArt.artifact_symbol){const cap=artMaxLevel(eqArt.artifact_symbol);if(eqArt.level>cap){eqArt.level=cap;clamped++;}}
+  if(lt&&lt.upgrades)lt.upgrades.forEach(u=>{if(upgradeLocked(u.buff_symbol)){const cap=upgradeCap(u.buff_symbol);if(u.level>cap){u.level=cap;clamped++;}}});
+  return clamped;
+}
+
 function renderUpgrades(){
   const upgrades=save.state.lifetime.upgrades;
   const el=document.getElementById('upgrades-content');
@@ -1687,7 +1760,7 @@ function buildUpgradeGrid(gridId, upgrades, color){
     const row=document.createElement('div');row.className='enh-row';
     row.innerHTML=`
       <div class="enh-info">
-        <div class="enh-name" style="${known?'':'color:var(--mu)'}">${label}${locked?' <span style="font-family:var(--fm);font-size:10px;color:var(--r);letter-spacing:.5px;">Game prevents over-level</span>':''}</div>
+        <div class="enh-name" style="${known?'':'color:var(--mu)'}">${label}${locked&&safeguardsEnabled?' <span style="font-family:var(--fm);font-size:10px;color:var(--r);letter-spacing:.5px;">Game prevents over-level</span>':''}</div>
         ${desc?`<div class="art-desc" id="upg-desc-${globalIdx}" style="margin-top:3px;">${desc}</div>`:''}
         <div class="enh-sym" style="margin-top:2px;">buff: ${u.buff_symbol}</div>
       </div>
