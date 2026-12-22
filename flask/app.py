@@ -215,6 +215,10 @@ def api_backups(slot):
 
 @app.route('/api/restore/<int:slot>/<backup_name>', methods=['POST'])
 def api_restore(slot, backup_name):
+    # Plain file names only: on Windows backslashes are path separators too.
+    if (Path(backup_name).name != backup_name or '..' in backup_name
+            or '/' in backup_name or '\\' in backup_name):
+        return jsonify({'error': 'Invalid backup name'}), 400
     d = get_save_dir()
     if not d:
         return jsonify({'error': 'Save folder not found'}), 404

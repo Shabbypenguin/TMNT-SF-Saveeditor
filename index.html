@@ -527,6 +527,31 @@ const POWER_INFO = {
   'Secret of the Ooze':["Legendary","Ooze & Utrom","Reduce damage received by 30%."],
   'Cascade Drive':["Legendary","Robotics & Water","Whenever your Charge Effect activates, gain 3% Multi-Hit Chance for this room."],
   'Shatter':["Legendary","Utrom & Water","Deal 200 Water and Utrom damage when applying a Stun. Enemies are no longer Stunned."],
+  // Co-op
+  'Shared Warmth':["Co-op","Initial","When a player consumes a Splinter's Revive, heal all players for [MAG] of their Max Health."],
+  "Splinter's Grace":["Co-op","Initial","Upon picking this power, the player with the lowest current Health gains [MAG] Max Health and heals for [DMG] of their Health."],
+  'Flash of Inspiration':["Co-op","Initial","Whenever a player defeats an enemy afflicted by Blinding Light, recharge their Tool by [PCT]."],
+  'Dark Resonance':["Co-op","Initial","All players deal [DMG] more damage against enemies affected by Darkness."],
+  'Shadow Finisher':["Co-op","Initial","All players' Final Strike applies Darkness for [DUR]."],
+  'Dark Omen':["Co-op","Initial","At the start of a Boss fight, all players gain Dark Shell for [DUR]."],
+  'Ignited Spark':["Co-op","Initial","When a player defeats an enemy affected by your Inferno, it explodes, dealing Flame damage equal to [MULT]x your Inferno's damage."],
+  'Passing the Torch':["Co-op","Initial","The first player you touch while affected by Rapid Fire also gains its effects, for as long as you have Rapid Fire active."],
+  'Twin Blast':["Co-op","Initial","The closest player deals +[DMG] Flame damage on their Special. This can trigger your Inferno."],
+  'Drone Reinforcement':["Co-op","Initial","When any player expends a Splinter's Revive, spawn a drone to fight for your team for [DUR]."],
+  'Charge Amplifier':["Co-op","Initial","When your Robotics Charge Effect activates, increase the closest player's damage by [PCT] for the rest of the room."],
+  'Shared Charge':["Co-op","Initial","Your Robotics Charge Effect also triggers on the closest player."],
+  'Shuriken Avenger':["Co-op","Initial","When any player takes a hit, automatically throw a Shuriken at the attacker."],
+  'Kunai Assist':["Co-op","Initial","When any player deals damage with a Tool, throw a Kunai at the target for [DMG] damage."],
+  'Adrenaline Resonance':["Co-op","Initial","When any player gains Adrenaline, all players gain [STK] Adrenaline stack(s)."],
+  'Slippery Floor':["Co-op","Initial","Enemies affected by Ooze deal [MAG] less damage to players."],
+  'Safe Storage':["Co-op","Initial","All players' Boosts last for an additional [STK] rooms."],
+  'Goo Get Them!':["Co-op","Initial","All players have additional [MAG] Multi-hit against enemies affected by Ooze."],
+  'Voltage Spike':["Co-op","Initial","All players' Tool damage causes [STK] Electrified for [DUR] once every [CD] per player."],
+  'Conductor':["Co-op","Initial","When a player defeats an enemy, a Lightning Strike hits a nearby enemy for [DMG] Utrom damage."],
+  'Chain Reaction':["Co-op","Initial","Players' Specials have a [PROC] chance to trigger a Chain Lightning, dealing [DMG] Utrom damage per link."],
+  'Ripple Effect':["Co-op","Initial","When landing a Still Waters Final Strike, the closest player's next attack is a Final Strike and deals +[MAG] Water damage."],
+  'Surfing Lesson':["Co-op","Initial","When Dashing through a player, grant them +[DMG] Water damage per Torrent Stack you have, for [DUR]."],
+  'Cold Snap':["Co-op","Initial","When players attack enemies affected by Freeze, they deal an additional [MAG] Water damage."],
 };
 
 // Powers the game never levels past 1
@@ -2274,7 +2299,7 @@ function renderRun(){
   renderRoomSequence();
   renderBoosts();
   const treeColor={'Astral (Dark)':'#a78bfa','Astral (Light)':'#e0c97f','Flame':'#f97316','Ninja':'#14b8a6',
-                   'Ooze':'#7c3aed','Robotics':'#c0c0c0','Robotics & Flame':'#fb7185','Utrom':'#38bdf8','Utrom & Robotics':'#2dd4bf','Water':'#3b82f6','Legendary':'#ffd600'};
+                   'Ooze':'#7c3aed','Robotics':'#c0c0c0','Robotics & Flame':'#fb7185','Utrom':'#38bdf8','Utrom & Robotics':'#2dd4bf','Water':'#3b82f6','Legendary':'#ffd600','Co-op':'#f472b6'};
   const catColor={'inspiration':'#a78bfa','tool':'#fb923c','power':'var(--g)','special':'#38bdf8'};
   
 // Slot-based mutual exclusions — adding one removes the other from run.enhancements
@@ -2299,7 +2324,7 @@ const POWER_EXCLUSIONS = [
   [-1463821367, -1984093787],  // Throwing Arts: Ricochet vs Chakram
 ];
 
-const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Robotics','Robotics & Flame','Utrom','Utrom & Robotics','Water','Legendary'];
+const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Robotics','Robotics & Flame','Utrom','Utrom & Robotics','Water','Legendary','Co-op'];
 
   function buildEnhGrid(){
     const container=document.getElementById('enh-grid');
@@ -2750,7 +2775,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     // Inject missing powers
     Object.entries(POWER_INFO).forEach(([name,info])=>{
       if(useSelection&&!selected.has(name))return;
-      if(isLockedPower(name))return;
+      if(isLockedPower(name)||info[0]==='Co-op')return;  // never add co-op powers in bulk
       const symEntry=Object.entries(ENHANCEMENTS).find(([s,v])=>v[0]===name&&v[1]==='power');
       if(!symEntry)return;
       const symInt=parseInt(symEntry[0]);
