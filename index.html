@@ -299,6 +299,7 @@ body,.root{background:var(--bg);color:var(--tx);font-family:var(--fb);font-size:
   </div>
   <div class="tc active" id="tab-artifacts">
     <div class="sec-title"><i class="ti ti-shield" aria-hidden="true"></i>Artifact inventory</div>
+    <div id="art-toolbar" style="margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;"></div>
     <div class="art-grid" id="art-grid"></div>
   </div>
   <div class="tc" id="tab-run">
@@ -415,7 +416,7 @@ document.getElementById('safeguards-toggle').addEventListener('click',()=>{
 
 function artMaxLevel(sym){ return (ARTIFACTS[sym]||[null,6])[1]; }
 const _afn = v => { const n=Math.round(v*1e4)/1e4; return Number.isInteger(n)?String(n):String(parseFloat(n.toFixed(4))); };
-const _afDS = el => L => `Guarantees next power is ${el}. +${_afn(Math.min(10+2.5*(L-1),100))}% double select on ${el}.`;
+const _afDS = el => L => `Guarantees next power is ${el}. +${_afn(10+2.5*(L-1))}% double select on ${el}.`;
 const ARTIFACT_FORMULA = {
   '-1890023709': _afDS('Water'),
   '620203132':   _afDS('Flame'),
@@ -423,8 +424,8 @@ const ARTIFACT_FORMULA = {
   '154543150':   _afDS('Utrom'),
   '-1705361390': _afDS('Ninja'),
   '-1254274800': _afDS('Astral'),
-  '-1582634853': L => `+${_afn(Math.min(10+2.5*(L-1),100))}% double select chance when selecting Robotics powers. Guarantees next power is Robotics.`,
-  '62957209':    L => `+${_afn(Math.min(10+2.5*(L-1),100))}% Double Select chance during any Turtle Upgrade selections.`,
+  '-1582634853': L => `+${_afn(10+2.5*(L-1))}% double select chance when selecting Robotics powers. Guarantees next power is Robotics.`,
+  '62957209':    L => `+${_afn(10+2.5*(L-1))}% Double Select chance on Upgrade rewards (not Turtle Power picks).`,
   '1716809447':  L => `+${_afn(10+2.5*(L-1))}% chance of gaining Bonus Scrap when defeating MOUSERs or Super Foot Soldiers.`,
   '-1492998623': L => `${_afn(10+2.5*(L-1))}% chance to gain bonus Dragon Coins or Dreamer Coins upon defeating a veteran or champion enemy.`,
   '-1309509024': L => `Boosts last for an additional ${2+(L-1)} rooms. Granted by an ally in Docks.`,
@@ -450,6 +451,30 @@ const ARTIFACT_FORMULA = {
   '-147035029':  L => `+${_afn(10+5*(L-1))}% Crit Chance against enemies afflicted by Ooze or Darkness.`,
   '-1996602734': L => `When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by ${_afn(15+10*(L-1))}%.`,
 };
+
+// Artifacts whose in-game effect stops scaling at a given level (no benefit above X).
+const ARTIFACT_BENEFIT_CAP = {
+  '-1890023709': 37, // Manhole Cover
+  '620203132': 37,   // Foot Clan Medallion
+  '118435057': 37,   // Broken Ooze Canister
+  '154543150': 37,   // Sword of Tengu
+  '-1705361390': 37, // Tessen
+  '-1254274800': 37, // Mystical Seal of Protection
+  '-1582634853': 37, // Positronic Motherboard
+  '62957209': 37,    // Battle Shell Fuzzy Dice
+  '1716809447': 37,  // StockGen ID Card
+  '-1492998623': 37, // Turnstone
+  '-15526325': 3,    // War Staff
+  '-1216430156': 8,  // Vintage Blowtorch
+  '804661233': 9,    // Polar Bear Netsuke
+};
+function artBenefitCap(sym){ return ARTIFACT_BENEFIT_CAP[String(sym)] || 0; }
+function artLevelCap(sym){
+  if(!safeguardsEnabled) return UNSAFE_MAX;
+  if(artifactAdvanced) return artBenefitCap(sym)||UNSAFE_MAX;
+  return artMaxLevel(sym);
+}
+
 function artDesc(sym, lv){
   const f=ARTIFACT_FORMULA[String(sym)];
   if(f) return f(Number(lv));
@@ -1652,6 +1677,7 @@ const UPGRADE_OBSERVED_MAX = {
 };
 
 let upgradeAdvanced=false;
+let artifactAdvanced=false;
 
 function upgradeCap(sym){
   const s=String(sym);
@@ -1663,19 +1689,35 @@ function upgradeLocked(sym){
   return !!(known&&known[4]===true);
 }
 function detectOverlevelsOnLoad(){
-  let unsafeOver=false,safeOver=false;
+  let unsafeOver=false,safeOver=false,safeArtifactOver=false;
   if(!save||!save.state)return;
   const lt=save.state.lifetime,run=save.state.run;
   const toolOver=e=>e&&enhCat(e.buff_symbol)==='tool'&&e.roomDuration===0&&e.level>3;
   if(run&&run.enhancements&&run.enhancements.some(toolOver))unsafeOver=true;
   if(run&&(save.state.coop||[]).some(c=>c&&c.run&&c.run.hero===run.hero&&c.run.enhancements&&c.run.enhancements.some(toolOver)))unsafeOver=true;
   const inv=lt&&lt.artifact_inventory;
-  if(inv&&inv.artifact_symbols)inv.artifact_symbols.forEach((sym,i)=>{if(inv.artifact_levels[i]>artMaxLevel(sym))unsafeOver=true;});
+  if(inv&&inv.artifact_symbols)inv.artifact_symbols.forEach((sym,i)=>{
+    const lv=inv.artifact_levels[i];
+    const bCap=artBenefitCap(sym);
+    const effectiveMax=bCap||UNSAFE_MAX;
+    if(lv>effectiveMax)unsafeOver=true;
+    else if(lv>artMaxLevel(sym))safeArtifactOver=true;
+  });
   const eqArt=lt&&lt.artifact;
-  if(eqArt&&eqArt.artifact_symbol&&eqArt.level>artMaxLevel(eqArt.artifact_symbol))unsafeOver=true;
-  if(lt&&lt.upgrades)lt.upgrades.forEach(u=>{if(u.level>upgradeCap(u.buff_symbol)){if(upgradeLocked(u.buff_symbol))unsafeOver=true;else safeOver=true;}});
+  if(eqArt&&eqArt.artifact_symbol){
+    const lv=eqArt.level;
+    const bCap=artBenefitCap(eqArt.artifact_symbol);
+    const effectiveMax=bCap||UNSAFE_MAX;
+    if(lv>effectiveMax)unsafeOver=true;
+    else if(lv>artMaxLevel(eqArt.artifact_symbol))safeArtifactOver=true;
+  }
+  if(lt&&lt.upgrades)lt.upgrades.forEach(u=>{
+    if(u.level>UNSAFE_MAX)unsafeOver=true;
+    else if(u.level>upgradeCap(u.buff_symbol)){if(upgradeLocked(u.buff_symbol))unsafeOver=true;else safeOver=true;}
+  });
   safeguardsEnabled=!unsafeOver;
   upgradeAdvanced=safeOver;
+  artifactAdvanced=safeArtifactOver;
   updateSafeguardsUI();
 }
 function clampOverlevelsToGameLimits(){
@@ -1685,17 +1727,22 @@ function clampOverlevelsToGameLimits(){
   if(run&&run.enhancements)run.enhancements.forEach(e=>{if(e&&enhCat(e.buff_symbol)==='tool'&&e.roomDuration===0&&e.level>3){e.level=3;clamped++;}});
   const inv=lt&&lt.artifact_inventory;
   if(inv&&inv.artifact_symbols)inv.artifact_symbols.forEach((sym,i)=>{
-    const cap=artMaxLevel(sym);
+    const cap=artifactAdvanced?(artBenefitCap(sym)||UNSAFE_MAX):artMaxLevel(sym);
     if(inv.artifact_levels[i]>cap){
       inv.artifact_levels[i]=cap;clamped++;
       coopInvs().forEach(cin=>{const idx=cin.artifact_symbols.indexOf(sym);if(idx!==-1&&cin.artifact_levels[idx]>cap)clamped++;});
       coopSetLevel(sym,cap);
     }
   });
-  coopInvs().forEach(cin=>cin.artifact_symbols.forEach((sym,i)=>{const cap=artMaxLevel(sym);if(cin.artifact_levels[i]>cap){cin.artifact_levels[i]=cap;clamped++;}}));
+  coopInvs().forEach(cin=>cin.artifact_symbols.forEach((sym,i)=>{const cap=artifactAdvanced?(artBenefitCap(sym)||UNSAFE_MAX):artMaxLevel(sym);if(cin.artifact_levels[i]>cap){cin.artifact_levels[i]=cap;clamped++;}}));
   const eqArt=lt&&lt.artifact;
-  if(eqArt&&eqArt.artifact_symbol){const cap=artMaxLevel(eqArt.artifact_symbol);if(eqArt.level>cap){eqArt.level=cap;clamped++;}}
-  if(lt&&lt.upgrades)lt.upgrades.forEach(u=>{if(upgradeLocked(u.buff_symbol)){const cap=upgradeCap(u.buff_symbol);if(u.level>cap){u.level=cap;clamped++;}}});
+  if(eqArt&&eqArt.artifact_symbol){const cap=artifactAdvanced?(artBenefitCap(eqArt.artifact_symbol)||UNSAFE_MAX):artMaxLevel(eqArt.artifact_symbol);if(eqArt.level>cap){eqArt.level=cap;clamped++;}}
+  if(lt&&lt.upgrades)lt.upgrades.forEach(u=>{
+    const locked=upgradeLocked(u.buff_symbol);
+    const realCap=upgradeCap(u.buff_symbol);
+    const cap=locked?realCap:(upgradeAdvanced?UNSAFE_MAX:realCap);
+    if(u.level>cap){u.level=cap;clamped++;}
+  });
   return clamped;
 }
 
@@ -1799,7 +1846,7 @@ function buildUpgradeGrid(gridId, upgrades, color){
     const row=document.createElement('div');row.className='enh-row';
     row.innerHTML=`
       <div class="enh-info">
-        <div class="enh-name" style="${known?'':'color:var(--mu)'}">${label}${locked&&safeguardsEnabled?' <span style="font-family:var(--fm);font-size:10px;color:var(--r);letter-spacing:.5px;">No benefit above Lv '+realCap+'</span>':''}</div>
+        <div class="enh-name" style="${known?'':'color:var(--mu)'}">${label}${locked?' <span style="font-family:var(--fm);font-size:10px;color:var(--r);letter-spacing:.5px;">No benefit above level '+realCap+'</span>':''}</div>
         ${desc?`<div class="art-desc" id="upg-desc-${globalIdx}" style="margin-top:3px;">${desc}</div>`:''}
         <div class="enh-sym" style="margin-top:2px;">buff: ${u.buff_symbol}</div>
       </div>
@@ -3144,7 +3191,8 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     const inv=lt.artifact_inventory;
     const owned=inv.artifact_levels[inv.artifact_symbols.indexOf(sym)];  // undefined if not owned
     eqArt.artifact_symbol=sym;
-    eqArt.level=Math.max(1,safeguardsEnabled?Math.min(owned||1,artMaxLevel(sym)):(owned||1));
+    const cap=!safeguardsEnabled?UNSAFE_MAX:(artifactAdvanced?(artBenefitCap(sym)||UNSAFE_MAX):artMaxLevel(sym));
+    eqArt.level=Math.max(1,Math.min(owned||1,cap));
     document.getElementById('run-art-lv').textContent='Lv '+eqArt.level;
     markDirty();});
   document.getElementById('run-tool-sym').addEventListener('change',e=>{
@@ -3236,6 +3284,33 @@ function renderArtifacts(){
   const ownedLvl={};owned.forEach((s,i)=>ownedLvl[s]=inv.artifact_levels[i]);
   const missing=Object.keys(ARTIFACTS).filter(s=>!owned.includes(s));
   const grid=document.getElementById('art-grid');grid.innerHTML='';
+  const toolbar=document.getElementById('art-toolbar');
+  if(toolbar){
+    const overLabel=!artifactAdvanced?'capped at max level':(safeguardsEnabled?'overleveling enabled — capped at benefit max':'overleveling enabled — no cap enforced');
+    toolbar.innerHTML=`<button class="adv-toggle" id="art-adv-toggle" style="${artifactAdvanced?'color:var(--r)':''}">${artifactAdvanced?'disable overleveling':'enable overleveling'}</button><span id="art-adv-label" style="font-family:var(--fm);font-size:12px;color:var(--mu);">${overLabel}</span><div style="margin-left:auto;display:flex;gap:8px;"><button class="adv-toggle" id="art-zero-btn" style="color:var(--r);border-color:rgba(229,57,53,0.4);">zero all artifacts</button><button class="adv-toggle" id="art-max-btn" style="color:var(--g);border-color:rgba(76,175,80,0.4);">max all artifacts</button></div>`;
+    document.getElementById('art-adv-toggle').onclick=()=>{ artifactAdvanced=!artifactAdvanced; renderArtifacts(); renderRun(); };
+    document.getElementById('art-zero-btn').onclick=()=>{
+      const lt2=save&&save.state&&save.state.lifetime; if(!lt2) return;
+      const inv2=lt2.artifact_inventory;
+      if(inv2&&inv2.artifact_symbols) inv2.artifact_symbols.forEach((sym,i)=>{ inv2.artifact_levels[i]=1; coopSetLevel(sym,1); });
+      coopInvs().forEach(cin=>{ if(cin&&cin.artifact_levels) for(let i=0;i<cin.artifact_levels.length;i++) cin.artifact_levels[i]=1; });
+      const eq2=lt2.artifact; if(eq2&&eq2.artifact_symbol && inv2&&inv2.artifact_symbols&&inv2.artifact_symbols.indexOf(eq2.artifact_symbol)!==-1) eq2.level=1;
+      markDirty(); renderArtifacts(); renderRun(); setStatus('all artifacts set to level 1','ok');
+    };
+    document.getElementById('art-max-btn').onclick=()=>{
+      const lt2=save&&save.state&&save.state.lifetime; if(!lt2) return;
+      const inv2=lt2.artifact_inventory;
+      if(inv2&&inv2.artifact_symbols) inv2.artifact_symbols.forEach((sym,i)=>{ const cap=artLevelCap(sym); inv2.artifact_levels[i]=cap; coopSetLevel(sym,cap); });
+      coopInvs().forEach(cin=>{ if(cin&&cin.artifact_symbols) cin.artifact_symbols.forEach((sym,i)=>{ cin.artifact_levels[i]=artLevelCap(sym); }); });
+      const eq2=lt2.artifact;
+      if(eq2&&eq2.artifact_symbol){
+        const cap=artLevelCap(eq2.artifact_symbol);
+        const ownedIdx=inv2&&inv2.artifact_symbols?inv2.artifact_symbols.indexOf(eq2.artifact_symbol):-1;
+        if(ownedIdx!==-1) eq2.level=cap; else eq2.level=Math.min(eq2.level,cap);
+      }
+      markDirty(); renderArtifacts(); renderRun(); setStatus('all artifacts maxed','ok');
+    };
+  }
 
   const mk=(sym,isOwned)=>{
     const a=ARTIFACTS[sym]||['Unknown ('+sym+')',6,['']];
@@ -3243,17 +3318,20 @@ function renderArtifacts(){
     const lv=isOwned?(ownedLvl[sym]||1):1;
     const desc=artDesc(sym,isOwned?lv:1);
     const imgSrc=`media/images/${Math.abs(parseInt(sym))}.png`;
+    const bCap=artBenefitCap(sym);
+    const showB=isOwned&&bCap>0&&lv>=bCap;
+    const bTag=`<div id="art-benefit-${sym}" style="font-family:var(--fm);font-size:10px;color:var(--r);letter-spacing:.5px;margin-top:2px;${showB?'':'display:none;'}">${bCap?`No benefit above level ${bCap}`:''}</div>`;
     const d=document.createElement('div');d.className='art-card '+(isOwned?'owned':'missing');
     d.innerHTML=`
       <div class="art-icon"><img src="${imgSrc}" alt="" style="width:40px;height:40px;object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><i class="ti ti-${isOwned?'shield':'lock'}" aria-hidden="true" style="font-size:22px;color:${isOwned?'var(--g)':'var(--y)'};display:none;width:100%;height:100%;align-items:center;justify-content:center;"></i></div>
       <div class="art-info">
-        <div class="art-name">${name}</div>
+        <div class="art-name">${name}${isOwned?bTag:''}</div>
         <div class="art-desc" id="desc${sym}">${desc}</div>
         <div class="art-id">${sym} &middot; max Lv ${maxLv}</div>
       </div>
       <div class="art-ctrl">
         ${isOwned?`
-          <button class="lv-btn" data-s="${sym}" data-d="-1" title="decrease level"><img src="media/images/minus.png" alt="-" class="btn-icon" onerror="this.style.display=&apos;none&apos;;this.nextSibling.style.display=&apos;inline&apos;" ><span style="display:none;font-size:16px;line-height:1;pointer-events:none;">−</span></button>
+          <button class="lv-btn" data-s="${sym}" data-d="-1" title="decrease level"><img src="media/images/minus.png" alt="-" class="btn-icon" onerror="this.style.display=&apos;none&apos;;this.nextSibling.style.display=&apos;inline&apos;" ><span style="display:none;font-size:16px;line-height:1;pointer-events:none;">-</span></button>
           <span class="lv-disp" id="lv${sym}">Lv ${lv}</span>
           <button class="lv-btn" data-s="${sym}" data-d="1" title="increase level"><img src="media/images/plus.png" alt="+" class="btn-icon" onerror="this.style.display=&apos;none&apos;;this.nextSibling.style.display=&apos;inline&apos;" ><span style="display:none;font-size:16px;line-height:1;pointer-events:none;">+</span></button>
         `:`<button class="add-btn" data-s="${sym}" data-action="add">+ add</button>`}
@@ -3707,13 +3785,16 @@ document.getElementById('art-grid').addEventListener('click',e=>{
         coopRemoveArtifact(symInt);
         markDirty();render();return;
       }
-      const cap=safeguardsEnabled?artMaxLevel(sym):UNSAFE_MAX;
+      const bCap=artBenefitCap(sym);
+      const cap=!safeguardsEnabled?UNSAFE_MAX:(artifactAdvanced?(bCap||UNSAFE_MAX):artMaxLevel(sym));
       if(dir>0&&inv.artifact_levels[idx]>=cap)return;
       const lv=dir>0?Math.min(cap,newLv):newLv;
       inv.artifact_levels[idx]=lv;
       coopSetLevel(symInt,lv);
       const lvEl=document.getElementById('lv'+sym);if(lvEl)lvEl.textContent='Lv '+lv;
       const descEl=document.getElementById('desc'+sym);if(descEl)descEl.textContent=artDesc(sym,lv);
+      const bEl=document.getElementById('art-benefit-'+sym);
+      if(bEl&&bCap){bEl.style.display=lv>=bCap?'':'none';}
       markDirty();
     }
   }
