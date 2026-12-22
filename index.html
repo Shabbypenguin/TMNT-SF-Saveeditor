@@ -2333,6 +2333,11 @@ const POWER_EXCLUSIONS = [
   [-1463821367, -1984093787],  // Throwing Arts: Ricochet vs Chakram
 ];
 
+// Powers that replace others (slot or tag exclusive): skipped by the bulk select buttons
+function isReplacementPower(name){
+  return Object.entries(ENHANCEMENTS).some(([s,v])=>v[0]===name&&(SYM_TO_SLOT[parseInt(s)]||POWER_EXCLUSIONS.some(g=>g.includes(parseInt(s)))));
+}
+
 const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Robotics','Robotics & Flame','Utrom','Utrom & Robotics','Water','Legendary','Co-op'];
 
   function buildEnhGrid(){
@@ -2366,7 +2371,8 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       selBtn.textContent='SELECT TREE';
       selBtn.addEventListener('click',ev=>{
         ev.stopPropagation();
-        const cbs=sec.querySelectorAll('.enh-cb');
+        const cbs=sec.querySelectorAll('.enh-cb:not([data-cb-replace])');
+        if(!cbs.length)return;
         const allChecked=[...cbs].every(c=>c.checked);
         cbs.forEach(c=>{c.checked=!allChecked;c.closest('.enh-row').classList.toggle('enh-selected',!allChecked);});
         selBtn.classList.toggle('active',!allChecked);
@@ -2673,7 +2679,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     row.className='enh-row'+(lv===0?' enh-inactive':'')+(anyConflict?' enh-conflict':'');
     row.dataset.powerName=name;
     row.innerHTML=`
-      <input type="checkbox" class="enh-cb" data-cbname="${name}" title="Select for bulk action">
+      <input type="checkbox" class="enh-cb" data-cbname="${name}"${isReplacementPower(name)?' data-cb-replace="1"':''} title="Select for bulk action">
       <div class="enh-info">
         <div class="enh-name" style="${lv===0?'color:#555':''}">${name}${slotLabel}</div>
         <div class="art-desc" id="pdesc-${name.replace(/[^a-z0-9]/gi,'_')}" style="margin-top:3px;${lv===0?'color:#444':''}">${desc}</div>
@@ -2717,8 +2723,11 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
   }
 
   document.getElementById('powers-selall-btn').addEventListener('click',()=>{
-    document.querySelectorAll('.enh-cb').forEach(c=>{c.checked=true;c.closest('.enh-row').classList.add('enh-selected');});
-    document.querySelectorAll('.sel-tree-btn').forEach(b=>{b.textContent='DESELECT TREE';b.classList.add('active');});
+    document.querySelectorAll('.enh-cb').forEach(c=>{c.checked=!c.dataset.cbReplace;c.closest('.enh-row').classList.toggle('enh-selected',c.checked);});
+    document.querySelectorAll('.sel-tree-btn').forEach(b=>{
+      const on=!!b.closest('.coll-header').parentElement.querySelector('.enh-cb:checked');
+      b.textContent=on?'DESELECT TREE':'SELECT TREE';b.classList.toggle('active',on);
+    });
   });
   document.getElementById('powers-desel-btn').addEventListener('click',()=>{
     document.querySelectorAll('.enh-cb').forEach(c=>{c.checked=false;c.closest('.enh-row').classList.remove('enh-selected');});
