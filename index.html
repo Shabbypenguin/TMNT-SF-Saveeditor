@@ -378,6 +378,34 @@ const ARTIFACTS = {
   '1023615086': ['Ragged Eye Patch',        3, ['+2% Utrom damage per Utrom and Robotics power you possess.','+2.5% Utrom damage per Utrom and Robotics power you possess.','+3% Utrom damage per Utrom and Robotics power you possess.']],
   '-147035029': ['Stylish Pants',           3, ['+10% Crit Chance against enemies afflicted by Ooze or Darkness.','+15% Crit Chance against enemies afflicted by Ooze or Darkness.','+20% Crit Chance against enemies afflicted by Ooze or Darkness.']],
   '-1996602734':['Battered Helmet',         3, ['When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by 15%.','When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by 25%.','When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by 35%.']],
+  // ── UNRELEASED (see UNRELEASED_STATUS) — game Lockit wording, values read from game code ──
+  '-1313559697':['Noisy Pedal',             3, ['When you defeat a boss or miniboss, all players gain +10 Scrap. This effect does not stack.','When you defeat a boss or miniboss, all players gain +20 Scrap. This effect does not stack.','When you defeat a boss or miniboss, all players gain +20 Scrap. This effect does not stack.']],
+  '1069925902': ['Taped-Up Mic',            3, ['You have +5% dodge chance. All players dodge the first hit they would take per room.','You have +10% dodge chance. All players dodge the first hit they would take per room.','You have +15% dodge chance. All players dodge the first hit they would take per room.']],
+  '296996571':  ['Rusty Battery',           3, ['All players have +1 Dash charge(s).','All players have +2 Dash charge(s).','All players have +3 Dash charge(s).']],
+  '2008169652': ["Gigi's Tool",             3, ['Whenever you defeat a MOUSER, they have a 10% chance to reassemble as an ally.','Whenever you defeat a MOUSER, they have a 20% chance to reassemble as an ally.','Whenever you defeat a MOUSER, they have a 30% chance to reassemble as an ally.']],
+  '1270873312': ['Ancient Scroll',          3, ['WIP']], // the game text itself is "WIP"
+  '-1440550791':['Penicillin Pizza',        3, ["You can't heal. Gain +50% Dragon Coins.","You can't heal. Gain +65% Dragon Coins.","You can't heal. Gain +80% Dragon Coins."]],
+}
+
+// In the game files but never released: hidden while safeguards are on, unless the player already has one.
+// symbol -> status line shown under the name.
+const UNRELEASED_STATUS = {
+  '-1313559697': 'Unreleased - untested in-game',
+  '296996571':   'Unreleased - untested in-game',
+  '1069925902':  'Unreleased - only the first-hit dodge appears to work',
+  '2008169652':  'Unreleased - appears to do nothing in-game',
+  '1270873312':  'Unreleased - appears to do nothing in-game',
+  '-1440550791': 'Unreleased - appears to do nothing in-game',
+};
+const UNRELEASED_ARTIFACTS = new Set(Object.keys(UNRELEASED_STATUS));
+// No effect at any level, so never above the normal max while safeguards are on.
+const NO_EFFECT_ARTIFACTS = new Set(['2008169652','1270873312','-1440550791']);
+// Only the main player's inventory / equipped artifact counts, not a co-op player's.
+function artVisible(sym){
+  const s=String(sym);
+  if(!safeguardsEnabled||!UNRELEASED_ARTIFACTS.has(s))return true;
+  const lt=save.state.lifetime;
+  return String(lt.artifact?.artifact_symbol)===s||(lt.artifact_inventory?.artifact_symbols||[]).map(String).includes(s);
 }
 
 // Safeguards: keep tools, artifacts and locked upgrades within game limits. Not persisted.
@@ -450,6 +478,11 @@ const ARTIFACT_FORMULA = {
   '1023615086':  L => `+${_afn(2+0.5*(L-1))}% Utrom damage per Utrom and Robotics power you possess.`,
   '-147035029':  L => `+${_afn(10+5*(L-1))}% Crit Chance against enemies afflicted by Ooze or Darkness.`,
   '-1996602734': L => `When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by ${_afn(15+10*(L-1))}%.`,
+  '-1313559697': L => `When you defeat a boss or miniboss, all players gain +${L>=2?20:10} Scrap. This effect does not stack.`,
+  '1069925902':  L => `You have +${5*L}% dodge chance. All players dodge the first hit they would take per room.`,
+  '296996571':   L => `All players have +${L} Dash charge(s).`,
+  '2008169652':  L => `Whenever you defeat a MOUSER, they have a ${10*L}% chance to reassemble as an ally.`,
+  '-1440550791': L => `You can't heal. Gain +${50+15*(L-1)}% Dragon Coins.`,
 };
 
 // Artifacts whose in-game effect stops scaling at a given level (no benefit above X).
@@ -473,12 +506,19 @@ const ARTIFACT_BENEFIT_CAP = {
   '-147035029': 19,  // Stylish Pants
   '-1216430156': 7,  // Vintage Blowtorch
   '804661233': 8,    // Polar Bear Netsuke
+  '-1313559697': 2,  // Noisy Pedal
+  '1069925902': 1,   // Taped-Up Mic
 };
 function artBenefitCap(sym){ return ARTIFACT_BENEFIT_CAP[String(sym)] || 0; }
+// Limit with safeguards on and overleveling on; never below the normal max.
+function artOverCap(sym){
+  if(NO_EFFECT_ARTIFACTS.has(String(sym))) return artMaxLevel(sym);
+  const b=artBenefitCap(sym);
+  return b?Math.max(artMaxLevel(sym),b):UNSAFE_MAX;
+}
 function artLevelCap(sym){
   if(!safeguardsEnabled) return UNSAFE_MAX;
-  if(artifactAdvanced) return artBenefitCap(sym)||UNSAFE_MAX;
-  return artMaxLevel(sym);
+  return artifactAdvanced?artOverCap(sym):artMaxLevel(sym);
 }
 
 function artDesc(sym, lv){
@@ -1785,17 +1825,13 @@ function detectOverlevelsOnLoad(){
   const inv=lt&&lt.artifact_inventory;
   if(inv&&inv.artifact_symbols)inv.artifact_symbols.forEach((sym,i)=>{
     const lv=inv.artifact_levels[i];
-    const bCap=artBenefitCap(sym);
-    const effectiveMax=bCap||UNSAFE_MAX;
-    if(lv>effectiveMax)unsafeOver=true;
+    if(lv>artOverCap(sym))unsafeOver=true;
     else if(lv>artMaxLevel(sym))safeArtifactOver=true;
   });
   const eqArt=lt&&lt.artifact;
   if(eqArt&&eqArt.artifact_symbol){
     const lv=eqArt.level;
-    const bCap=artBenefitCap(eqArt.artifact_symbol);
-    const effectiveMax=bCap||UNSAFE_MAX;
-    if(lv>effectiveMax)unsafeOver=true;
+    if(lv>artOverCap(eqArt.artifact_symbol))unsafeOver=true;
     else if(lv>artMaxLevel(eqArt.artifact_symbol))safeArtifactOver=true;
   }
   if(lt&&lt.upgrades)lt.upgrades.forEach(u=>{
@@ -1814,16 +1850,16 @@ function clampOverlevelsToGameLimits(){
   if(run&&run.enhancements)run.enhancements.forEach(e=>{if(e&&enhCat(e.buff_symbol)==='tool'&&e.roomDuration===0&&e.level>3){e.level=3;clamped++;}});
   const inv=lt&&lt.artifact_inventory;
   if(inv&&inv.artifact_symbols)inv.artifact_symbols.forEach((sym,i)=>{
-    const cap=artifactAdvanced?(artBenefitCap(sym)||UNSAFE_MAX):artMaxLevel(sym);
+    const cap=artLevelCap(sym);
     if(inv.artifact_levels[i]>cap){
       inv.artifact_levels[i]=cap;clamped++;
       coopInvs().forEach(cin=>{const idx=cin.artifact_symbols.indexOf(sym);if(idx!==-1&&cin.artifact_levels[idx]>cap)clamped++;});
       coopSetLevel(sym,cap);
     }
   });
-  coopInvs().forEach(cin=>cin.artifact_symbols.forEach((sym,i)=>{const cap=artifactAdvanced?(artBenefitCap(sym)||UNSAFE_MAX):artMaxLevel(sym);if(cin.artifact_levels[i]>cap){cin.artifact_levels[i]=cap;clamped++;}}));
+  coopInvs().forEach(cin=>cin.artifact_symbols.forEach((sym,i)=>{const cap=artLevelCap(sym);if(cin.artifact_levels[i]>cap){cin.artifact_levels[i]=cap;clamped++;}}));
   const eqArt=lt&&lt.artifact;
-  if(eqArt&&eqArt.artifact_symbol){const cap=artifactAdvanced?(artBenefitCap(eqArt.artifact_symbol)||UNSAFE_MAX):artMaxLevel(eqArt.artifact_symbol);if(eqArt.level>cap){eqArt.level=cap;clamped++;}}
+  if(eqArt&&eqArt.artifact_symbol){const cap=artLevelCap(eqArt.artifact_symbol);if(eqArt.level>cap){eqArt.level=cap;clamped++;}}
   if(lt&&lt.upgrades)lt.upgrades.forEach(u=>{
     const locked=upgradeLocked(u.buff_symbol);
     const realCap=upgradeCap(u.buff_symbol);
@@ -2639,9 +2675,10 @@ function renderRun(){
         <div class="run-card-title">Artifact &amp; Tool</div>
         <div class="run-row"><span class="run-lbl">Artifact</span>
           <select class="run-select" id="run-art-sym">
-            ${Object.keys(ARTIFACTS).map(s=>`<option value="${s}"${s===eqSym?' selected':''}>${ARTIFACTS[s][0]}</option>`).join('')}
+            ${Object.keys(ARTIFACTS).filter(artVisible).map(s=>`<option value="${s}"${s===eqSym?' selected':''}>${ARTIFACTS[s][0]}</option>`).join('')}
           </select>
         </div>
+        ${UNRELEASED_ARTIFACTS.has(eqSym)?`<div id="run-art-unreleased" style="font-family:var(--fm);font-size:10px;color:var(--r);letter-spacing:.5px;margin-top:2px;">${UNRELEASED_STATUS[eqSym]}</div>`:''}
         <div class="run-row"><span class="run-lbl">Artifact Lv</span><span id="run-art-lv" style="font-family:var(--fm);font-size:13px;color:var(--g)">Lv ${eqArt.level}</span></div>
         <div class="run-row"><span class="run-lbl">Tool</span>
           <select class="run-select" id="run-tool-sym" style="color:#fb923c;">
@@ -3282,11 +3319,13 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     const sym=parseInt(e.target.value);
     const inv=lt.artifact_inventory;
     const owned=inv.artifact_levels[inv.artifact_symbols.indexOf(sym)];  // undefined if not owned
+    const rerender=[eqArt.artifact_symbol,sym].some(s=>UNRELEASED_ARTIFACTS.has(String(s)));
     eqArt.artifact_symbol=sym;
-    const cap=!safeguardsEnabled?UNSAFE_MAX:(artifactAdvanced?(artBenefitCap(sym)||UNSAFE_MAX):artMaxLevel(sym));
+    const cap=artLevelCap(sym);
     eqArt.level=Math.max(1,Math.min(owned||1,cap));
     document.getElementById('run-art-lv').textContent='Lv '+eqArt.level;
-    markDirty();});
+    markDirty();
+    if(rerender){renderArtifacts();renderRun();}});
   document.getElementById('run-tool-sym').addEventListener('change',e=>{
     const sym=parseInt(e.target.value);
     const hasSel=e.target.value!=='';
@@ -3373,7 +3412,7 @@ function renderArtifacts(){
   const inv=save.state.lifetime.artifact_inventory;
   const owned=inv.artifact_symbols.map(String);
   const ownedLvl={};owned.forEach((s,i)=>ownedLvl[s]=inv.artifact_levels[i]);
-  const missing=Object.keys(ARTIFACTS).filter(s=>!owned.includes(s));
+  const missing=Object.keys(ARTIFACTS).filter(s=>!owned.includes(s)&&artVisible(s));
   const grid=document.getElementById('art-grid');grid.innerHTML='';
   const toolbar=document.getElementById('art-toolbar');
   if(toolbar){
@@ -3418,6 +3457,7 @@ function renderArtifacts(){
       <div class="art-icon"><img src="${imgSrc}" alt="" style="width:40px;height:40px;object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><i class="ti ti-${isOwned?'shield':'lock'}" aria-hidden="true" style="font-size:22px;color:${isOwned?'var(--g)':'var(--y)'};display:none;width:100%;height:100%;align-items:center;justify-content:center;"></i></div>
       <div class="art-info">
         <div class="art-name">${name}</div>
+        ${UNRELEASED_ARTIFACTS.has(sym)?`<div id="art-unreleased-${sym}" style="font-family:var(--fm);font-size:10px;color:var(--r);letter-spacing:.5px;margin-top:2px;">${UNRELEASED_STATUS[sym]}</div>`:''}
         ${isOwned?bTag:''}
         <div class="art-desc" id="desc${sym}">${desc}</div>
         <div class="art-id">${sym} &middot; max Lv ${maxLv}</div>
@@ -3879,7 +3919,7 @@ document.getElementById('art-grid').addEventListener('click',e=>{
         markDirty();render();return;
       }
       const bCap=artBenefitCap(sym);
-      const cap=!safeguardsEnabled?UNSAFE_MAX:(artifactAdvanced?(bCap||UNSAFE_MAX):artMaxLevel(sym));
+      const cap=artLevelCap(sym);
       if(dir>0&&inv.artifact_levels[idx]>=cap)return;
       const lv=dir>0?Math.min(cap,newLv):newLv;
       inv.artifact_levels[idx]=lv;
