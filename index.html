@@ -560,16 +560,17 @@ const TOOLS = {
   'Fireball':         'Fire 3 seeking fireballs. Each deals 100 Flame damage in an area on impact.',
   'Meteor Storm':     'Call a meteor storm lasting 8s. Meteors deal 80 Flame damage on impact.',
   'Ooze Shuriken':    'Throw 2 Ooze Shurikens. Each deals 25 Ooze damage.',
-  'Ride The Wave':    '+40% Move Speed for 6s. Deal 15 Water damage/s to nearby enemies during.',
+  'Ride the Wave':    '+40% Move Speed for 6s. Deal 15 Water damage/s to nearby enemies during.',
   'Smoke Bomb':       'Teleport forward dealing 70 Physical damage where you land. Triggers Dodge effect.',
   'Shuriken Storm':   'Throw 8 Shurikens at nearby targets. Each deals 30 Physical damage.',
   'Unstable Canister':'Deal 60 Ooze damage and apply 3 Ooze stacks to all nearby enemies.',
-  'Kunai':           'Throw Kunai that pierce enemies. (Alopex default)',
-  'Utrom Rod':       'Strike a nearby enemy with lightning 4 times for 25 Utrom damage.',
   'Utrom Shuriken':   'Throw 4 Electric Shuriken at the nearest enemy. Each Shuriken deals [DMG] Utrom damage.',
   'Kunai':           'Throw Kunai that pierce enemies. (Alopex default)',
   'Utrom Rod':        'Strike a nearby enemy with lightning 4 times for 25 Utrom damage.',
-  'Water Sweeper':    'Deal 80 Water damage to nearby enemies. Knocked back.',
+  'Water Sweep':      'Deal 80 Water damage to nearby enemies. Knocked back.',
+  'Attack Drone':     'Fires a missile on Final Strike that deals [DMG] damage. When Activated, fires [MAG] Missiles over [DUR].',
+  'Extinction Meteor':'A huge meteor falls from the sky, dealing [DMG] Dark Damage and Darkness in a wide area.',
+  'Landmines':        'Deploy [MINECOUNT] mines, each dealing [DAMAGE] damage.',
   // Co-op tools (v2)
   'Tool: Shadow Pact':    'Grant yourself and the closest player a Dark Shell for [DUR]. Each enemy defeated extends it by [EXT].',
   'Tool: Sacred Shell':   'Grant all players a Light Shell and +[DMG] damage boost for [DUR].',
@@ -1000,8 +1001,6 @@ const ADV_KEYS = new Set([
   'boss_deaths','boss_kills','hard_boss_kills','multiplayer_boss_kills',
   'visits','stat_arena_catchup_applied','stat_arena_has_unlocked_mode',
   'stat_arena_celebrate_city','stat_arena_celebrate_docks','stat_arena_celebrate_sewers',
-  'stat_arena_victories_sewers_challenge_four','stat_arena_victories_docks_challenge_four','stat_arena_victories_city_challenge_four',
-  'stat_arena_victories_ratking','stat_arena_victories_ratking_challenge_one',
   'STAT_WARSTAFF_BOSSBEATEN','time_in_game',
   'stat_shredder_victory','stat_shredder_victory_any','stat_shredder_narrative_victory',
   'stat_karai_victory_any','stat_leatherhead_victory','stat_leatherhead_victory_any',
@@ -1125,7 +1124,7 @@ const STAT_SECTIONS = [
 
 let save=null,rawBuf=null,zlibOff=0,origName='save.json',dirty=false,origFloatPaths=null;
 
-function findZlib(b){for(let i=0;i<b.length-1;i++)if(b[i]===0x78&&(b[i+1]===0x9c||b[i+1]===0xda||b[i+1]===0x01))return i;return -1;}
+function findZlib(b){for(let i=49;i<b.length-1;i++)if(b[i]===0x78&&(b[i+1]===0x9c||b[i+1]===0xda||b[i+1]===0x01))return i;return -1;}
 
 function md5bytes(by){
   function sa(x,y){const l=(x&0xFFFF)+(y&0xFFFF);return(((x>>16)+(y>>16)+(l>>16))<<16)|(l&0xFFFF);}
@@ -1247,6 +1246,23 @@ function setStat(k,v){
   const st=save.state.lifetime.stats;
   if(!st[k])st[k]={version:1,value:v,values:[{key:0,value:v}]};
   else{st[k].value=v;if(st[k].values&&st[k].values.length>0)st[k].values[0].value=v;}
+}
+
+// deaths/victories: values[] holds one entry per character plus the total under key 0
+function setCharStat(k,charId,delta){
+  const st=save.state.lifetime.stats;
+  if(!st[k])st[k]={version:1,value:0,values:[{key:0,value:0}]};
+  const s=st[k];
+  if(!s.values)s.values=[];
+  let total=s.values.find(x=>x.key===0);
+  if(!total){total={key:0,value:s.value||0};s.values.unshift(total);}
+  let own=s.values.find(x=>x.key===charId);
+  if(!own){own={key:charId,value:0};s.values.push(own);}
+  const nv=Math.max(0,own.value+delta);
+  total.value=Math.max(0,total.value+nv-own.value);
+  s.value=total.value;
+  own.value=nv;
+  return nv;
 }
 
 function loadFile(file){
@@ -1389,6 +1405,7 @@ function exportSave(){
   }catch(err){setStatus('export error: '+err.message,'err');}
 }
 
+function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');}
 function setStatus(msg,cls){const el=document.getElementById('status');el.textContent=msg;el.className='status'+(cls?' '+cls:'');}
 function markDirty(){dirty=true;document.getElementById('save-btn').disabled=false;setStatus('unsaved changes','');syncCoop();}
 
@@ -1427,7 +1444,7 @@ function render(){
   document.getElementById('editor').classList.add('active');
   document.getElementById('save-btn').disabled=false;
   const lt=save.state.lifetime,st=lt.stats;
-  document.getElementById('hdr-meta').innerHTML=`<div class="handle">${save.handle}</div><div>${save.player_id}</div>`;
+  document.getElementById('hdr-meta').innerHTML=`<div class="handle">${esc(save.handle)}</div><div>${esc(save.player_id)}</div>`;
   const hrs=st.time_in_game?Math.round(st.time_in_game.value/3600):0;
   document.getElementById('psbar').innerHTML=[
     ['runs',sv('runs_started')],['victories',sv('stat_shredder_victory')],
@@ -1812,7 +1829,6 @@ const POWER_ENH_SYMS = {
   '1066694247': 1226593077,  // Laser Strike
   '1801257252': 2056167888,  // Mastery: Special/Tool Final Strike (Don)
   '1323371266':  1027590070,  // Secret of the Ooze
-  '-1526079192': -2007059044,  // Goo'dbye
   '-580224395':  -895575065,  // Metalhead - Inspiration 2
   '85174008':   -223512080,  // Torrential Strike
   '876793573':  -702236093,  // When it Rains
@@ -2113,7 +2129,8 @@ function renderBoosts(){
     if(existing){
       existing.roomDuration+=dur;  // stack duration
     } else {
-      const enhSym=POWER_ENH_SYMS[String(sym)]||0;
+      const enhSym=POWER_ENH_SYMS[String(sym)];
+      if(!enhSym){setStatus('boost not added: no known enhancement_symbol for '+sym,'err');return;}
       save.state.run.enhancements.push({version:1,buff_symbol:sym,enhancement_symbol:enhSym,level:1,aux:0,roomDuration:dur});
     }
     markDirty();renderBoosts();
@@ -2175,7 +2192,6 @@ function renderRun(){
   const heroColor=heroChar?heroChar.color:'var(--tx)';
 
   // Tools are stored in run.enhancements (active + collected tools)
-  const coopEnhs=save.state.coop&&save.state.coop[0]?save.state.coop[0].run.enhancements:[];
   // Active tool = last tool in run.enhancements (most recently equipped)
   const toolEnhs=run.enhancements.filter(e=>enhCat(e.buff_symbol)==='tool');
   // Active tool = the non-default (swapped) tool if present, else the hero's default kit tool.
@@ -2738,7 +2754,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       const symEntry=Object.entries(ENHANCEMENTS).find(([s,v])=>v[0]===name&&v[1]==='power');
       if(!symEntry)return;
       const symInt=parseInt(symEntry[0]);
-      if(NO_ENH_SYM.has(symInt))return;
+      if(!hasEnhSym(symInt))return;
       if(run.enhancements.some(e=>e.buff_symbol===symInt&&e.roomDuration===0))return;
       if(wouldConflict(symInt))return;
       const enhSym=POWER_ENH_SYMS[symEntry[0]]||0;
@@ -2883,12 +2899,13 @@ function renderRoomSequence(){
     card.className='room-card'+(isCurrent?' current':isPast?' past':'');
 
     // Build reward select options
-    const rewardOpts=Object.entries(REWARD_OPTS).map(([v,n])=>
-      `<option value="${v}"${room.reward==v?' selected':''}>${n}</option>`).join('');
+    const withUnknown=(opts,val)=>Object.entries(val in opts?opts:{...opts,[val]:`Unknown (${val})`});
+    const rewardOpts=withUnknown(REWARD_OPTS,room.reward).map(([v,n])=>
+      `<option value="${esc(v)}"${room.reward==v?' selected':''}>${esc(n)}</option>`).join('');
 
     // Build portal select options
-    const portalOpts=Object.entries(PORTAL_OPTS).map(([v,n])=>
-      `<option value="${v}"${room.portal==v?' selected':''}>${n}</option>`).join('');
+    const portalOpts=withUnknown(PORTAL_OPTS,room.portal).map(([v,n])=>
+      `<option value="${esc(v)}"${room.portal==v?' selected':''}>${esc(n)}</option>`).join('');
 
     card.innerHTML=`
       <div class="room-num">Room ${i+1} &ndash; ${typeName}${isCurrent?'<span class="current-tag">● CURRENT</span>':''}</div>
@@ -3015,12 +3032,13 @@ function renderCharStats(){
 }
 
 function recomputeShredder(){
+  // Totals only ever rise here: max(stored total, sum of per-character wins)
   const byChar=CHARS.reduce((s,c)=>s+sv(c.win),0);
-  setStat('stat_shredder_victory',byChar);
-  setStat('stat_shredder_victory_any',byChar);
-  setStat('stat_shredder_narrative_victory',byChar);
-  ['bsv-stat_shredder_victory','bsv-stat_shredder_victory_any','bsv-stat_shredder_narrative_victory'].forEach(id=>{
-    const el=document.getElementById(id);if(el)el.textContent=byChar;
+  ['stat_shredder_victory','stat_shredder_victory_any','stat_shredder_narrative_victory'].forEach(k=>{
+    const total=Math.max(sv(k),byChar);
+    setStat(k,total);
+    const el=document.getElementById('bsv-'+k);if(el)el.textContent=total;
+    const input=document.querySelector(`input[data-key="${k}"]`);if(input)input.value=total;
   });
 }
 
@@ -3047,6 +3065,7 @@ function renderBossStats(){
   const container=document.getElementById('stat-sections');
   if(!container)return;
 
+  document.getElementById('boss-sections')?.remove();  // renderGlobalStats keeps the old one
   const bossWrap=document.createElement('div');bossWrap.id='boss-sections';
 
   const charColors={'Michelangelo':'#f97316','Leonardo':'#3b82f6','Raphael':'#ef4444','Donatello':'#a855f7','Casey Jones':'#6b7280','Metalhead':'#f5bb0b','Alopex':'#14b8a6'};
@@ -3158,6 +3177,8 @@ function renderBossStats(){
     setStat(key,nv);
     const el=document.getElementById('bsv-'+key);if(el)el.textContent=nv;
 
+    const ch=CHARS.find(c=>c.win===key);
+    if(ch){const cv=document.getElementById(`cv-${ch.name}-${key}`);if(cv)cv.textContent=nv;}
     if(key.startsWith('stat_shredder_victory_')&&key!=='stat_shredder_victory_hard')recomputeShredder();
     if(key.startsWith('stat_karai_victory_')&&key!=='stat_karai_victory_any')recomputeKarai();
     if(key.startsWith('stat_leatherhead_victory_')&&key!=='stat_leatherhead_victory'&&key!=='stat_leatherhead_victory_any')recomputeLeatherhead();
@@ -3213,6 +3234,7 @@ function renderGlobalStats(){
   });
 }
 
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 document.getElementById('fi').addEventListener('change',e=>{if(e.target.files[0])loadFile(e.target.files[0]);});
 const dz=document.getElementById('dz');
 dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag-over');});
@@ -3299,13 +3321,13 @@ if (isFlaskMode) {
         } else {
           buildLine = '<div class="slot-build"><span class="sb-slot">No active run</span></div>';
         }
-        const handleLine = '<div class="slot-handle">' + (slot.handle || '') + (slot.player_id ? ' · ' + slot.player_id : '') + '</div>';
+        const handleLine = '<div class="slot-handle">' + esc(slot.handle) + (slot.player_id ? ' · ' + esc(slot.player_id) : '') + '</div>';
         btn.innerHTML = '<div class="slot-num">' + slot.slot + '</div>' + iconHtml +
           '<div class="slot-info"><div class="slot-name" style="color:' + slotColor + ';">' + slotName + '</div>' +
           buildLine + handleLine + '</div>';
         btn.addEventListener('click', () => selectSlot(slot.slot, slot.handle));
       } else {
-        btn.innerHTML = '<div class="slot-num">' + slot.slot + '</div><div class="slot-info"><div class="slot-empty">' + (slot.error ? 'Error: ' + slot.error : 'Empty slot') + '</div></div>';
+        btn.innerHTML = '<div class="slot-num">' + slot.slot + '</div><div class="slot-info"><div class="slot-empty">' + (slot.error ? 'Error: ' + esc(slot.error) : 'Empty slot') + '</div></div>';
       }
       listEl.appendChild(btn);
     });
@@ -3398,23 +3420,17 @@ document.getElementById('char-grid').addEventListener('click',e=>{
   const {char,uid,action}=btn.dataset;
   const delta=action==='inc'?1:-1;
   const c=CHARS.find(x=>x.name===char);if(!c)return;
-  const st=save.state.lifetime.stats;
-  if(uid==='__deaths__'){
-    const arr=st.deaths?st.deaths.values:[];
-    const found=arr.find(x=>x.key===c.id);
-    const cur=found?found.value:0;const nv=Math.max(0,cur+delta);
-    if(found)found.value=nv;else arr.push({key:c.id,value:nv});
-    const el=document.getElementById(`cv-${char}-${uid}`);if(el)el.textContent=Math.round(nv);
-  } else if(uid==='__victories__'){
-    const arr=st.victories?st.victories.values:[];
-    const found=arr.find(x=>x.key===c.id);
-    const cur=found?found.value:0;const nv=Math.max(0,cur+delta);
-    if(found)found.value=nv;else arr.push({key:c.id,value:nv});
+  if(uid==='__deaths__'||uid==='__victories__'){
+    const nv=setCharStat(uid==='__deaths__'?'deaths':'victories',c.id,delta);
     const el=document.getElementById(`cv-${char}-${uid}`);if(el)el.textContent=Math.round(nv);
   } else {
     const cur=sv(uid);const nv=Math.max(0,cur+delta);
     setStat(uid,nv);
     const el=document.getElementById(`cv-${char}-${uid}`);if(el)el.textContent=nv;
+    if(uid===c.win){
+      const boss=document.getElementById('bsv-'+uid);if(boss)boss.textContent=nv;
+      recomputeShredder();
+    }
   }
   markDirty();
 });

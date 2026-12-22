@@ -4,9 +4,9 @@ import zlib
 import json
 import shutil
 import threading
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
-from flask import Flask, jsonify, request, send_file
+from flask import Flask, jsonify, request, send_file, send_from_directory
 
 # ---------------------------------------------------------------------------
 # Locate index.html
@@ -34,7 +34,7 @@ def index():
 
 @app.route('/media/<path:filename>')
 def media(filename):
-    return send_file(INDEX_HTML.parent / 'media' / filename)
+    return send_from_directory(INDEX_HTML.parent / 'media', filename)
 
 # ---------------------------------------------------------------------------
 # Save file location
@@ -72,12 +72,25 @@ def get_backup_dir():
     d.mkdir(exist_ok=True)
     return d
 
+
+def backup_slot(slot, live: Path) -> str:
+    """Copy the live save into the backup dir under a new, unused timestamp."""
+    backup_dir = get_backup_dir()
+    when = datetime.now()
+    while True:
+        name = f'saveSlot.GameState{slot}.cloud_{when:%Y%m%d_%H%M%S}.json'
+        if not (backup_dir / name).exists():
+            break
+        when += timedelta(seconds=1)
+    shutil.copy2(live, backup_dir / name)
+    return name
+
 # ---------------------------------------------------------------------------
 # zlib helpers
 # ---------------------------------------------------------------------------
 
 def find_zlib_offset(data: bytes) -> int:
-    for i in range(len(data) - 1):
+    for i in range(49, len(data) - 1):  # skip the 49-byte header
         if data[i] == 0x78 and data[i+1] in (0x9c, 0xda, 0x01):
             return i
     return -1
@@ -179,10 +192,7 @@ def api_save(slot):
     if not data:
         return jsonify({'error': 'No save data provided'}), 400
     try:
-        backup_dir = get_backup_dir()
-        ts = datetime.now().strftime('%Y%m%d_%H%M%S')
-        backup_name = f'saveSlot.GameState{slot}.cloud_{ts}.json'
-        shutil.copy2(p, backup_dir / backup_name)
+        backup_name = backup_slot(slot, p)
     except Exception as e:
         return jsonify({'error': f'Backup failed: {e}'}), 500
     try:
@@ -214,7 +224,13 @@ def api_restore(slot, backup_name):
         return jsonify({'error': 'Backup not found'}), 404
     if not backup_name.startswith(f'saveSlot.GameState{slot}.cloud_'):
         return jsonify({'error': 'Slot mismatch'}), 400
-    shutil.copy2(src, d / f'saveSlot.GameState{slot}.cloud.json')
+    live = d / f'saveSlot.GameState{slot}.cloud.json'
+    if live.exists():
+        try:
+            backup_slot(slot, live)
+        except Exception as e:
+            return jsonify({'error': f'Backup failed: {e}'}), 500
+    shutil.copy2(src, live)
     return jsonify({'success': True})
 
 # ---------------------------------------------------------------------------
