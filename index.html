@@ -689,6 +689,52 @@ function powerDesc(name, level){
 // category: 'inspiration' | 'tool' | 'power' | 'special'
 // Tools — descriptions confirmed, IDs partially mapped
 // Default tools: Leo=Shuriken, Don=Hardened Shell, Mike=Taunt, Raph=Turtle Line, Casey=The Juice, Metalhead=Landmines, Alopex=Kunai
+const TOOL_DESC = {
+  '-2117449973': "Summon a ring of fire at your position for 10s that deals 20/30/40 Flame damage per second to enemies. Players within range deal 10/15/20 bonus Flame damage.",
+  '-2003791131': "Deal 80/100/120 Water damage to nearby enemies. Enemies hit are stunned.",
+  '-1995359322': "Grant yourself and the closest player a Dark Shell for 8/10/12s. Each enemy defeated extends it by 1/1.5/2s.",
+  '-1868324493': "Spawn a bubble on you and the farthest player for 8s. The bubble deals 12/18/25 Water damage and Freezes enemies, and grants 12/18/25 bonus Water damage to players.",
+  '-1820198603': "Throw 4 Ooze Shuriken at the nearest enemy. Each Shuriken deals 15/25/35 Ooze damage.",
+  '-1615068019': "Throw 3 Shuriken in a cone. Each Shuriken deals 15/30/45 damage.",
+  '-1400536958': "Teleport forwards, dealing 50/60/70 Physical damage to nearby enemies where you end up. Gain 15/25/35% Dodge Chance for 5s.",
+  '-1098472530': "Grant all players a Light Shell and +15/20/25% damage boost for 7s.",
+  '-876652360': "For 6/8/10s, deal +25/30/35% damage and quickly recover Special charges.",
+  '-839979647': "+30/40/50% Move Speed for 5s. During that time, deal 40/50/60 Water damage per second to nearby enemies.",
+  '-682882212': "Call upon a meteor storm that lasts 6.5/8.5/10.5s. Meteors will fall towards enemies and deal 20/40/60 Flame damage upon impact.",
+  '-640261974': "A nearby enemy is struck by lightning 6/8/10 times for 15/25/35 Utrom damage.",
+  '-619638694': "Throw a Turtle Line dealing 30/60/100 Physical damage. On hit, pull yourself towards Bosses, and pull other enemies towards you.",
+  '201029333': "Taunt nearby enemies for 8s. Taunted enemies take 60/90/120 damage and are stunned for 0.5s when hit.",
+  '319898966': "Throw 6/8/10 Shuriken at nearby targets. Each Shuriken deals 15/30/45 Physical damage.",
+  '325923318': "Fires chain lightning on Final Strike that deals 10/15/20 damage to each target. When Activated, fires 5/6/7 chain lightnings over 5s.",
+  '388640405': "For 6s, you and the closest player cause a burst of Ooze whenever you Final Strike, dealing 15/30/45 damage and applying 2 stacks of Ooze to nearby enemies.",
+  '420963323': "Throw 4 Electric Shuriken at the nearest enemy. Each Shuriken deals 15/25/35 Utrom damage.",
+  '446316656': "A huge meteor falls from the sky, dealing 50/75/100 Dark Damage and Darkness in a wide area.",
+  '456127606': "Fires a missile on Final Strike that deals 15/20/25 damage. When Activated, fires 10/12/15 Missiles over 2s.",
+  '498986860': "Throw 5 Kunai in a cone, each dealing 15/30/45 Damage.",
+  '785524961': "Fire 4 seeking fireballs towards nearby enemies. Each fireball deals 40/70/100 Flame damage in an area upon impact.",
+  '1389435912': "Deploy 3 mines, each dealing 30/45/60 damage.",
+  '1403147055': "For the next 6s, you and the closest player trigger a Photon Lance dealing 80/120/150 damage whenever you Final Strike.",
+  '1642479731': "Deal 20/40/60 Physical damage to nearby enemies. For the next 1.4/1.8/2.2s, become immune to all damage.",
+  '1742040894': "Deal 30/60/90 Ooze damage and apply 2/3/4 stack(s) of Ooze to all nearby enemies.",
+  '1984642863': "Tether to the closest player for 6s. Enemies caught in the beam will take 25/35/50 Utrom damage every second.",
+  '2045044766': "Throw a Shuriken that bounces between you and the closest player 5 times, dealing 25/35/45 damage to and piercing every enemy in its path."
+};
+function resolveSlashDesc(text, lv){
+  lv=Math.max(1,Math.min(3,Math.round(lv||1)));
+  return String(text||'').replace(/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/g, (_,a,b,c)=>[a,b,c][lv-1]);
+}
+function toolDisplayName(rawName){
+  let m=String(rawName||'').match(/Tool \((.+?)\)/);
+  if(m) return m[1];
+  m=String(rawName||'').match(/^Tool:\s*(.+)$/);
+  if(m) return m[1];
+  return rawName||'';
+}
+// Description for a tool at its current level; TOOLS (by display name) is the fallback
+function toolDescFor(sym, level){
+  if(TOOL_DESC[sym])return resolveSlashDesc(TOOL_DESC[sym], level||1);
+  return TOOLS[toolDisplayName(ENHANCEMENTS[sym]?.[0])]||'';
+}
 const TOOLS = {
   'Shuriken':         'Throws 3 Shurikens in a cone. Each deals 15 damage. (Leonardo default)',
   'Hardened Shell':   'Deal 40 Physical damage nearby. Immune to all damage for 1.8s. (Donatello default)',
@@ -703,22 +749,22 @@ const TOOLS = {
   'Smoke Bomb':       'Teleport forward dealing 70 Physical damage where you land. Triggers Dodge effect.',
   'Shuriken Storm':   'Throw 8 Shurikens at nearby targets. Each deals 30 Physical damage.',
   'Unstable Canister':'Deal 60 Ooze damage and apply 3 Ooze stacks to all nearby enemies.',
-  'Utrom Shuriken':   'Throw 4 Electric Shuriken at the nearest enemy. Each Shuriken deals [DMG] Utrom damage.',
+  'Utrom Shuriken':   'Throw 4 Electric Shuriken at the nearest enemy. Each Shuriken deals 15 Utrom damage.',
   'Kunai':           'Throw Kunai that pierce enemies. (Alopex default)',
   'Utrom Rod':        'Strike a nearby enemy with lightning 4 times for 25 Utrom damage.',
   'Water Sweep':      'Deal 80 Water damage to nearby enemies. Knocked back.',
-  'Attack Drone':     'Fires a missile on Final Strike that deals [DMG] damage. When Activated, fires [MAG] Missiles over [DUR].',
-  'Extinction Meteor':'A huge meteor falls from the sky, dealing [DMG] Dark Damage and Darkness in a wide area.',
-  'Landmines':        'Deploy [MINECOUNT] mines, each dealing [DAMAGE] damage.',
+  'Attack Drone':     'Fires a missile on Final Strike that deals 15 damage. When Activated, fires 10 Missiles over 2s.',
+  'Extinction Meteor':'A huge meteor falls from the sky, dealing 50 Dark Damage and Darkness in a wide area.',
+  'Landmines':        'Deploy 3 mines, each dealing 30 damage.',
   // Co-op tools (v2)
-  'Tool: Shadow Pact':    'Grant yourself and the closest player a Dark Shell for [DUR]. Each enemy defeated extends it by [EXT].',
-  'Tool: Sacred Shell':   'Grant all players a Light Shell and +[DMG] damage boost for [DUR].',
-  'Tool: Ring of Fire':   'Summon a ring of fire at your position for [DUR] that deals [DMG] Flame damage per second to enemies. Players within range deal [BONUS] bonus Flame damage.',
-  'Tool: Ricochet Star':  'Throw a Shuriken that bounces between you and the closest player [BOUNCES] times, dealing [DMG] damage to and piercing every enemy in its path.',
-  'Tool: Deluge of Ooze': 'For [DUR], you and the closest player cause a burst of Ooze whenever you Final Strike, dealing [DMG] damage and applying [STK] stacks of Ooze to nearby enemies.',
-  'Tool: Synced Strike':  'For the next [DUR], you and the closest player trigger a Photon Lance dealing [DMG] damage whenever you Final Strike.',
-  'Tool: Tether Beam':    'Tether to the closest player for [DUR]. Enemies caught in the beam will take [DMG] Utrom damage every second.',
-  'Tool: Bubble Trouble': 'Spawn a bubble on you and the farthest player for [DUR]. The bubble deals [DMG] Water damage and Freezes enemies, and grants [PDMG] bonus Water damage to players.',
+  'Shadow Pact':      'Grant yourself and the closest player a Dark Shell for 8s. Each enemy defeated extends it by 1s.',
+  'Sacred Shell':     'Grant all players a Light Shell and +15% damage boost for 7s.',
+  'Ring of Fire':     'Summon a ring of fire at your position for 10s that deals 20 Flame damage per second to enemies. Players within range deal 10 bonus Flame damage.',
+  'Ricochet Star':    'Throw a Shuriken that bounces between you and the closest player 5 times, dealing 25 damage to and piercing every enemy in its path.',
+  'Deluge of Ooze':   'For 6s, you and the closest player cause a burst of Ooze whenever you Final Strike, dealing 15 damage and applying 2 stacks of Ooze to nearby enemies.',
+  'Synced Strike':    'For the next 6s, you and the closest player trigger a Photon Lance dealing 80 damage whenever you Final Strike.',
+  'Tether Beam':      'Tether to the closest player for 6s. Enemies caught in the beam will take 25 Utrom damage every second.',
+  'Bubble Trouble':   'Spawn a bubble on you and the farthest player for 8s. The bubble deals 12 Water damage and Freezes enemies, and grants 12 bonus Water damage to players.',
 };
 
 const ENHANCEMENTS = {
@@ -1736,9 +1782,6 @@ function detectOverlevelsOnLoad(){
   const toolOver=e=>e&&enhCat(e.buff_symbol)==='tool'&&e.roomDuration===0&&e.level>3;
   if(run&&run.enhancements&&run.enhancements.some(toolOver))unsafeOver=true;
   if(run&&(save.state.coop||[]).some(c=>c&&c.run&&c.run.hero===run.hero&&c.run.enhancements&&c.run.enhancements.some(toolOver)))unsafeOver=true;
-  const powerOver=e=>e&&enhCat(e.buff_symbol)==='power'&&e.roomDuration===0&&e.level>powerMaxLevel(e.buff_symbol);
-  if(run&&run.enhancements&&run.enhancements.some(powerOver))unsafeOver=true;
-  if(run&&(save.state.coop||[]).some(c=>c&&c.run&&c.run.hero===run.hero&&c.run.enhancements&&c.run.enhancements.some(powerOver)))unsafeOver=true;
   const inv=lt&&lt.artifact_inventory;
   if(inv&&inv.artifact_symbols)inv.artifact_symbols.forEach((sym,i)=>{
     const lv=inv.artifact_levels[i];
@@ -1769,7 +1812,6 @@ function clampOverlevelsToGameLimits(){
   let clamped=0;
   const lt=save.state.lifetime,run=save.state.run;
   if(run&&run.enhancements)run.enhancements.forEach(e=>{if(e&&enhCat(e.buff_symbol)==='tool'&&e.roomDuration===0&&e.level>3){e.level=3;clamped++;}});
-  if(run&&run.enhancements)run.enhancements.forEach(e=>{if(e&&enhCat(e.buff_symbol)==='power'&&e.roomDuration===0){const cap=powerMaxLevel(e.buff_symbol); if(e.level>cap){e.level=cap;clamped++;}}});
   const inv=lt&&lt.artifact_inventory;
   if(inv&&inv.artifact_symbols)inv.artifact_symbols.forEach((sym,i)=>{
     const cap=artifactAdvanced?(artBenefitCap(sym)||UNSAFE_MAX):artMaxLevel(sym);
@@ -1785,7 +1827,7 @@ function clampOverlevelsToGameLimits(){
   if(lt&&lt.upgrades)lt.upgrades.forEach(u=>{
     const locked=upgradeLocked(u.buff_symbol);
     const realCap=upgradeCap(u.buff_symbol);
-    const cap=locked?realCap:(upgradeAdvanced?UNSAFE_MAX:realCap);
+    const cap = locked ? realCap : (upgradeAdvanced ? (UPGRADE_BENEFIT_CAP[String(u.buff_symbol)] || UNSAFE_MAX) : realCap);
     if(u.level>cap){u.level=cap;clamped++;}
   });
   return clamped;
@@ -1859,12 +1901,11 @@ function renderUpgrades(){
       const obsMax=UPGRADE_OBSERVED_MAX[sym]||0;
       const locked=known?known[4]===true:false;
       if(!safeguardsEnabled){
-        u.level=99;
+        u.level=UNSAFE_MAX;
       } else if(locked){
-        // locked: cap at wiki max regardless of overlevel setting
         u.level=wikiMax||obsMax||u.level;
       } else if(upgradeAdvanced){
-        u.level=99;
+        u.level=UPGRADE_BENEFIT_CAP[sym] || UNSAFE_MAX;
       } else {
         u.level=wikiMax||obsMax||u.level;
       }
@@ -1914,7 +1955,7 @@ function buildUpgradeGrid(gridId, upgrades, color){
     const observedMax=UPGRADE_OBSERVED_MAX[sym]||999;
     const locked=known?known[4]===true:false;
     const realCap=known?known[2]:observedMax;
-    const cap=(!safeguardsEnabled||(upgradeAdvanced&&!locked))?UNSAFE_MAX:realCap;
+    const cap = !safeguardsEnabled ? UNSAFE_MAX : ((upgradeAdvanced && !locked) ? (UPGRADE_BENEFIT_CAP[sym] || UNSAFE_MAX) : realCap);
     if(d>0&&u.level>=cap)return;  // never pull an over-levelled value down on +
     u.level=d>0?Math.min(cap,u.level+d):Math.max(0,u.level+d);
     document.getElementById('upg-lv-'+gi).textContent='Lv '+u.level;
@@ -2572,11 +2613,8 @@ function renderRun(){
   const toolEnh=toolEnhs.length?toolEnhs[toolEnhs.length-1]:null;
   const toolSym=toolEnh?String(toolEnh.buff_symbol):'';
   const toolRawName=toolSym?(ENHANCEMENTS[toolSym]?.[0]||'Unknown ('+toolSym+')'):'None';
-  // Strip "Michelangelo - Tool (Taunt)" -> "Taunt" for the tool name portion
-  const toolNameMatch=toolRawName.match(/Tool \((.+?)\)/);
-  const toolName=toolNameMatch?toolNameMatch[1]:toolRawName;
-  const toolDesc=TOOLS[toolName]||'';
   const toolLevel=toolEnh?toolEnh.level:0;
+  const toolDesc=toolDescFor(toolSym, toolLevel);
 
   el.innerHTML=`
     <div class="run-grid">
@@ -2608,8 +2646,7 @@ function renderRun(){
         <div class="run-row"><span class="run-lbl">Tool</span>
           <select class="run-select" id="run-tool-sym" style="color:#fb923c;">
             ${Object.entries(ENHANCEMENTS).filter(([s,v])=>v[1]==='tool').map(([s,v])=>{
-              const tname=v[0].match(/Tool \((.+?)\)/)?.[1]||v[0];
-              return `<option value="${s}"${toolSym===s?' selected':''}>${tname}</option>`;
+              return `<option value="${s}"${toolSym===s?' selected':''}>${toolDisplayName(v[0])}</option>`;
             }).join('')}
           </select>
         </div>
@@ -3019,8 +3056,6 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     const anyConflict=slotConflict||!!exclConflictEnh;
     const conflictName=slotConflictEnh?enhName(slotConflictEnh.buff_symbol):exclConflictEnh?enhName(exclConflictEnh.buff_symbol):'';
     const lvStyle=lv===0?'color:#444':'';
-    const pCap=powerMaxLevel(sym||'');
-    const overCap=lv>pCap;
 
     const row=document.createElement('div');
     row.className='enh-row'+(lv===0?' enh-inactive':'')+(anyConflict?' enh-conflict':'');
@@ -3029,7 +3064,6 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       <input type="checkbox" class="enh-cb" data-cbname="${name}"${isReplacementPower(name)?' data-cb-replace="1"':''} title="Select for bulk action">
       <div class="enh-info">
         <div class="enh-name" style="${lv===0?'color:#555':''}">${name}${slotLabel}</div>
-        ${overCap?`<div style="font-family:var(--fm);font-size:10px;color:var(--r);letter-spacing:.5px;margin-top:2px;">No benefit above level ${pCap} (on its own)</div>`:''}
         <div class="art-desc" id="pdesc-${name.replace(/[^a-z0-9]/gi,'_')}" style="margin-top:3px;${lv===0?'color:#444':''}">${desc}</div>
         <div class="enh-sym" style="margin-top:3px;"><span style="color:${color};font-size:10px;text-transform:uppercase;letter-spacing:.5px;">${tree}</span>${showUnlock?' &middot; '+unlock:''}${symStr}</div>
         ${anyConflict?`<div style="font-size:10px;color:#f97316;margin-top:2px;">! replaces: ${conflictName}</div>`:''}
@@ -3037,7 +3071,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       <div class="enh-ctrl">
         <button class="c-btn" data-pname="${name}" data-d="-1" ${lv===0?'disabled style="opacity:.3"':''}><img src="media/images/minus.png" alt="-" class="btn-icon" onerror="this.style.display=&apos;none&apos;;this.nextSibling.style.display=&apos;inline&apos;"><span style="display:none;font-size:16px;line-height:1;pointer-events:none;">-</span></button>
         <span class="enh-lv" id="plv-${name.replace(/[^a-z0-9]/gi,'_')}" style="${lvStyle}">${lv===0?'-':'Lv '+lv}</span>
-        <button class="c-btn" data-pname="${name}" data-d="1" ${(isLocked&&lv>=1&&safeguardsEnabled)||noEnh?'disabled style="opacity:.3"':''}><img src="media/images/plus.png" alt="+" class="btn-icon" onerror="this.style.display=&apos;none&apos;;this.nextSibling.style.display=&apos;inline&apos;"><span style="display:none;font-size:16px;line-height:1;pointer-events:none;">+</span></button>
+        <button class="c-btn" data-pname="${name}" data-d="1" ${(isLocked&&lv>=1)||noEnh?'disabled style="opacity:.3"':''}><img src="media/images/plus.png" alt="+" class="btn-icon" onerror="this.style.display=&apos;none&apos;;this.nextSibling.style.display=&apos;inline&apos;"><span style="display:none;font-size:16px;line-height:1;pointer-events:none;">+</span></button>
       </div>`;
     grid.appendChild(row);
   }
@@ -3149,8 +3183,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       if(run.enhancements.some(e=>e.buff_symbol===symInt&&e.roomDuration===0))return;
       if(wouldConflict(symInt))return;
       const enhSym=POWER_ENH_SYMS[symEntry[0]]||0;
-      const pCap=safeguardsEnabled?powerMaxLevel(symInt):UNSAFE_MAX;
-      run.enhancements.push({version:1,buff_symbol:symInt,enhancement_symbol:enhSym,level:pCap,aux:0,roomDuration:0});
+      run.enhancements.push({version:1,buff_symbol:symInt,enhancement_symbol:enhSym,level:powerMaxLevel(symInt),aux:0,roomDuration:0});
     });
 
     // Max existing
@@ -3159,8 +3192,8 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       const name=enhName(e.buff_symbol);
       if(!name)return;
       if(useSelection&&!selected.has(name))return;
-      if(isLockedPower(name)&&safeguardsEnabled)return;
-      e.level=safeguardsEnabled?powerMaxLevel(e.buff_symbol):UNSAFE_MAX;
+      if(isLockedPower(name))return;
+      e.level=powerMaxLevel(e.buff_symbol);
     });
     markDirty();buildEnhGrid();
   });
@@ -3178,9 +3211,8 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       const idx=symInt!==null?run.enhancements.findIndex(e=>e.buff_symbol===symInt):-1;
       if(d>0){
         if(idx>=0){
-          if(isLocked && safeguardsEnabled) { /* locked stays at 1 when safeguards on */ }
-          else {
-            const cap=safeguardsEnabled?powerMaxLevel(symInt):UNSAFE_MAX;
+          if(!isLocked){
+            const cap=powerMaxLevel(symInt);
             if(run.enhancements[idx].level<cap) run.enhancements[idx].level=Math.min(cap,run.enhancements[idx].level+1);
           }
         } else if(symInt!==null){
@@ -3266,22 +3298,21 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     if(hasSel){
       run.enhancements.unshift({version:1,buff_symbol:sym,enhancement_symbol:enhFor(sym),level:sym===defaultToolSym?1:3,aux:0,roomDuration:0});
     }
-    const rawName=ENHANCEMENTS[String(sym)]?.[0]||'';
-    const tname=rawName.match(/Tool \((.+?)\)/)?.[1]||rawName;
-    const desc=TOOLS[tname]||'';
-    const descEl=document.getElementById('run-tool-desc');
-    if(descEl)descEl.textContent=desc;
     markDirty();renderRun();});
   if(toolEnh){
+    const showToolLv=()=>{
+      document.getElementById('run-tool-lv').textContent='Lv '+toolEnh.level;
+      document.getElementById('run-tool-desc').textContent=toolDescFor(toolSym, toolEnh.level);
+    };
     document.getElementById('run-tool-dec').addEventListener('click',()=>{
       toolEnh.level=Math.max(1,toolEnh.level-1);
-      document.getElementById('run-tool-lv').textContent='Lv '+toolEnh.level;
+      showToolLv();
       markDirty();});
     document.getElementById('run-tool-inc').addEventListener('click',()=>{
       const cap=safeguardsEnabled?3:UNSAFE_MAX;
       if(toolEnh.level>=cap)return;
       toolEnh.level++;
-      document.getElementById('run-tool-lv').textContent='Lv '+toolEnh.level;
+      showToolLv();
       markDirty();});
   }
 
