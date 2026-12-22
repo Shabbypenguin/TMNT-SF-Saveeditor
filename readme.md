@@ -156,6 +156,7 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 - **Tool fix.** Changing tools now writes a single tool entry, so a swapped tool is no longer overridden in game by the default. Corrected the default tools for Michelangelo, Metalhead and Slash (each was labelled as an Inspiration), and added a warning when a run has more than 128 enhancements.
 - **Safeguards toggle.** A switch in the top bar (on by default at every load) keeps tools, artifacts and locked upgrades within game limits; turn it off to level them past their caps. Power slot rules always apply.
 - **Real values in descriptions.** Mastery, inspiration and reward boost descriptions now use the game's own numbers, decoded from the game data (placeholder tokens resolved). This includes the six masteries that previously had no description, and corrects the inspiration level values.
+- **Run power descriptions.** All 158 run power descriptions now use the game's decoded text and values (converted to the editor's level notation); the four powers whose target count is unset in the game data (Living Ingredients, Utrom Strike, Utrom Dash, Stormy Weather) keep their existing descriptions.
 
 ### 2026-05-31 — Better save slot information, various fixes, and a backend change to updater.
 
