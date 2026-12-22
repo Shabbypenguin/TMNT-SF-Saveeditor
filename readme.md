@@ -79,6 +79,7 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 - Add any artifact to your inventory (starts at Lv 1)
 - Remove an artifact by decreasing its level below 1
 - Adjust level between 1 and the artifact's max using +/−
+- With Safeguards disabled (toggle in the top bar), artifact levels can go past their max
 
 ### Current Run tab
 
@@ -94,6 +95,7 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 
 **Tools** Tool editing is enabled again — the game's tool handling is mapped from the game files, and editing writes exactly one tool entry (level 1–3).
 - One tool per run in the game. Selecting a tool replaces whatever you had, including your hero's default kit tool. The game only loads the first 128 run enhancements, and the editor warns you when a save has more.
+- Tool levels stop at 3 while Safeguards are enabled; disable Safeguards to raise them higher
 - Default kit tools (one per hero): Leo Shuriken, Michelangelo Taunt, Raphael Turtle Line, Donatello Hardened Shell, Casey Juice, Alopex Kunai, Metalhead Landmines, Slash Extinction Meteor
 - Pool / store tools in the data set: Shuriken Storm, Ooze Shuriken, Fireball, Meteor Storm, Extinction Meteor, Smoke Bomb, Ride the Wave, Water Sweep, Utrom Drone, Utrom Rod, Utrom Shuriken, Attack Drone, Unstable Canister
 - Co-op tools in the data set: Shadow Pact, Sacred Shell, Ring of Fire, Ricochet Star, Deluge of Ooze, Synced Strike, Tether Beam, Bubble Trouble
@@ -127,7 +129,8 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 - View Dragon and Dreamer altar upgrades and set levels
 - Zero out all upgrades
 - Max all upgrades
-- Toggle overleveling — uncapped upgrades go as high as level 99, while locked upgrades (inspirations and similar) stay capped at their real in-game max
+- Toggle overleveling — uncapped upgrades go as high as level 99, while locked upgrades (inspirations and similar) stay capped at their real in-game max while Safeguards are enabled
+- With Safeguards disabled, every upgrade (locked ones included) can go past its cap, and max all sets every upgrade to 99
 
 ---
 
@@ -151,6 +154,7 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 - **Reward boosts.** All 13 reward boosts now have enhancement symbols (FNV of `*Reward_Boost_NNN_...*`) and can be added from the boost dropdown; boost descriptions match the game's Lockit text.
 - **Masteries grid and editing polish.** The Masteries grid no longer shows raw `Buff_Mastery_*` names (entries missing from the game's text get fallback labels) or runtime placeholders (`[VAR1]` etc. are cleaned up for display); SELECT ALL and SELECT TREE skip powers that replace others; tool editing is re-enabled.
 - **Tool fix.** Changing tools now writes a single tool entry, so a swapped tool is no longer overridden in game by the default. Corrected the default tools for Michelangelo, Metalhead and Slash (each was labelled as an Inspiration), and added a warning when a run has more than 128 enhancements.
+- **Safeguards toggle.** A switch in the top bar (on by default at every load) keeps tools, artifacts and locked upgrades within game limits; turn it off to level them past their caps. Power slot rules always apply.
 
 ### 2026-05-31 — Better save slot information, various fixes, and a backend change to updater.
 

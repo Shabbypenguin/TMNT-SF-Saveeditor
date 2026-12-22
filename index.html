@@ -17,7 +17,9 @@ body,.root{background:var(--bg);color:var(--tx);font-family:var(--fb);font-size:
 .upd-banner a{color:#fff;text-decoration:underline;font-weight:600;}
 .upd-banner .upd-close{margin-left:auto;background:rgba(0,0,0,.18);border:none;color:#fff;width:24px;height:24px;border-radius:4px;cursor:pointer;font-size:16px;line-height:1;flex-shrink:0;}
 .upd-banner .upd-close:hover{background:rgba(0,0,0,.32);}
-.hdr-meta{margin-left:auto;font-family:var(--fm);font-size:12px;color:var(--mu);text-align:right;line-height:1.6;}
+.sg-toggle{margin-left:auto;background:var(--gdim);border:1px solid var(--g);color:var(--g);border-radius:14px;padding:5px 12px;font-family:var(--fm);font-size:12px;cursor:pointer;white-space:nowrap;}
+.sg-toggle.off{background:rgba(229,57,53,0.12);border-color:var(--r);color:var(--r);font-weight:700;}
+.hdr-meta{font-family:var(--fm);font-size:12px;color:var(--mu);text-align:right;line-height:1.6;}
 .hdr-meta .handle{color:var(--g);font-size:14px;}
 .drop-zone{margin:28px 20px;border:1.5px dashed var(--bd);border-radius:8px;padding:44px 20px;text-align:center;cursor:pointer;background:var(--s1);transition:border-color .2s,background .2s;}
 .drop-zone:hover,.drag-over{border-color:var(--g)!important;background:var(--gdim)!important;}
@@ -273,6 +275,7 @@ body,.root{background:var(--bg);color:var(--tx);font-family:var(--fb);font-size:
 <div class="upd-banner" id="upd-banner"><span id="upd-banner-text">A new version of the TMNT SF Save Editor is available.</span><a id="upd-banner-link" href="https://github.com/Shabbypenguin/TMNT-SF-Saveeditor/releases" target="_blank" rel="noopener">Download the latest version</a><button class="upd-close" id="upd-close" title="dismiss" aria-label="dismiss">&times;</button></div>
 <div class="hdr">
   <div class="hdr-logo">TMNT <span>SF</span> SAVE EDITOR<span class="hdr-ver">V2.1.0</span></div>
+  <button type="button" class="sg-toggle" id="safeguards-toggle" aria-pressed="true" title="Safeguards on: tools, artifacts and locked upgrades stay within game limits. Click to disable.">✔ Safeguards enabled</button>
   <div class="hdr-meta" id="hdr-meta">drop a save file to begin</div>
 </div>
 <div class="drop-zone" id="dz">
@@ -371,6 +374,18 @@ const ARTIFACTS = {
   '-147035029': ['Stylish Pants',           3, ['+10% Crit Chance against enemies afflicted by Ooze or Darkness.','+15% Crit Chance against enemies afflicted by Ooze or Darkness.','+20% Crit Chance against enemies afflicted by Ooze or Darkness.']],
   '-1996602734':['Battered Helmet',         3, ['When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by 15%.','When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by 25%.','When you enter the Shop, spawn a pizza slice. Pizza slices healing increased by 35%.']],
 }
+
+// Safeguards: keep tools, artifacts and locked upgrades within game limits. Not persisted.
+let safeguardsEnabled=true;
+const UNSAFE_MAX=99999;
+document.getElementById('safeguards-toggle').addEventListener('click',e=>{
+  safeguardsEnabled=!safeguardsEnabled;
+  const btn=e.currentTarget;
+  btn.classList.toggle('off',!safeguardsEnabled);
+  btn.setAttribute('aria-pressed',String(safeguardsEnabled));
+  btn.textContent=safeguardsEnabled?'✔ Safeguards enabled':'⚠ Safeguards disabled';
+  btn.title=safeguardsEnabled?'Safeguards on: tools, artifacts and locked upgrades stay within game limits. Click to disable.':'Safeguards off: levels can exceed game limits. Click to enable.';
+});
 
 function artMaxLevel(sym){ return (ARTIFACTS[sym]||[null,6])[1]; }
 function artDesc(sym, lv){
@@ -1640,8 +1655,10 @@ function renderUpgrades(){
       const wikiMax=known?known[2]:0;
       const obsMax=UPGRADE_OBSERVED_MAX[sym]||0;
       const locked=known?known[4]===true:false;
-      if(locked){
-        // locked: always cap at wiki max regardless of overlevel setting
+      if(!safeguardsEnabled){
+        u.level=99;
+      } else if(locked){
+        // locked: cap at wiki max regardless of overlevel setting
         u.level=wikiMax||obsMax||u.level;
       } else if(upgradeAdvanced){
         u.level=99;
@@ -1689,8 +1706,9 @@ function buildUpgradeGrid(gridId, upgrades, color){
     const known=UPGRADE_LOOKUP[sym];
     const observedMax=UPGRADE_OBSERVED_MAX[sym]||999;
     const locked=known?known[4]===true:false;
-    const cap=(upgradeAdvanced&&!locked)?99999:(known?known[2]:observedMax);
-    u.level=Math.min(cap,Math.max(0,u.level+d));
+    const cap=(!safeguardsEnabled||(upgradeAdvanced&&!locked))?UNSAFE_MAX:(known?known[2]:observedMax);
+    if(d>0&&u.level>=cap)return;  // never pull an over-levelled value down on +
+    u.level=d>0?Math.min(cap,u.level+d):Math.max(0,u.level+d);
     document.getElementById('upg-lv-'+gi).textContent='Lv '+u.level;
     const descEl=document.getElementById('upg-desc-'+gi);
     if(descEl&&known)descEl.textContent=known[3](u.level);
@@ -2903,7 +2921,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     const inv=lt.artifact_inventory;
     const owned=inv.artifact_levels[inv.artifact_symbols.indexOf(sym)];  // undefined if not owned
     eqArt.artifact_symbol=sym;
-    eqArt.level=Math.max(1,Math.min(owned||1,artMaxLevel(sym)));
+    eqArt.level=Math.max(1,safeguardsEnabled?Math.min(owned||1,artMaxLevel(sym)):(owned||1));
     document.getElementById('run-art-lv').textContent='Lv '+eqArt.level;
     markDirty();});
   document.getElementById('run-tool-sym').addEventListener('change',e=>{
@@ -2929,7 +2947,9 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       document.getElementById('run-tool-lv').textContent='Lv '+toolEnh.level;
       markDirty();});
     document.getElementById('run-tool-inc').addEventListener('click',()=>{
-      toolEnh.level=Math.min(3,toolEnh.level+1);
+      const cap=safeguardsEnabled?3:UNSAFE_MAX;
+      if(toolEnh.level>=cap)return;
+      toolEnh.level++;
       document.getElementById('run-tool-lv').textContent='Lv '+toolEnh.level;
       markDirty();});
   }
@@ -3464,7 +3484,9 @@ document.getElementById('art-grid').addEventListener('click',e=>{
         coopRemoveArtifact(symInt);
         markDirty();render();return;
       }
-      const lv=Math.min(artMaxLevel(sym),newLv);
+      const cap=safeguardsEnabled?artMaxLevel(sym):UNSAFE_MAX;
+      if(dir>0&&inv.artifact_levels[idx]>=cap)return;
+      const lv=dir>0?Math.min(cap,newLv):newLv;
       inv.artifact_levels[idx]=lv;
       coopSetLevel(symInt,lv);
       const lvEl=document.getElementById('lv'+sym);if(lvEl)lvEl.textContent='Lv '+lv;
