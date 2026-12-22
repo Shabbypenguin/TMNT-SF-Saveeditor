@@ -413,6 +413,7 @@ const POWER_INFO = {
   'Revved Up':["Astral (Light)","After Daybreak","+20/25/30% chance of dodging enemy attacks when they are affected by Blinding Light."],
   'Ancestral Tech':["Astral (Light)","Secondary","While Light Shell is active, fill your Tool over time."],
   'Astral Presence':["Astral (Light)","Secondary","While Light Shell is active, gain bonus damage and Multi-hit."],
+  'Daydreamer':["Astral (Light)","Initial","+[VAR1] Max Health. Gain an additional [MAG] Max Health whenever you select Dreamer Coins in the Room Rewards screen."],
   // Flame
   'Flame Abilities':["Flame","Initial","Special and Tool deals 15/25/40 Flame damage."],
   'Flame Dash':["Flame","Initial","Deal 30/50/70 Flame damage to nearby enemies at the start of a Dash."],
@@ -528,6 +529,12 @@ const POWER_INFO = {
   'Shatter':["Legendary","Utrom & Water","Deal 200 Water and Utrom damage when applying a Stun. Enemies are no longer Stunned."],
 };
 
+// Powers the game never levels past 1
+function isLockedPower(name){
+  return POWER_INFO[name]?.[0]==='Legendary'||name.startsWith('Mastery')||
+    name==='Quick Feet'||name==='Gift of the Dragon'||name==='Gift of the Dreamer';
+}
+
 // Replace slash-separated values with the one for the given level (1-3)
 function powerDesc(name, level){
   const info=POWER_INFO[name];
@@ -559,7 +566,7 @@ const TOOLS = {
   'Unstable Canister':'Deal 60 Ooze damage and apply 3 Ooze stacks to all nearby enemies.',
   'Kunai':           'Throw Kunai that pierce enemies. (Alopex default)',
   'Utrom Rod':       'Strike a nearby enemy with lightning 4 times for 25 Utrom damage.',
-  'Utrom Shuriken':   'Throw 2 Electric Shurikens. Each deals 25 Utrom damage.',
+  'Utrom Shuriken':   'Throw 4 Electric Shuriken at the nearest enemy. Each Shuriken deals [DMG] Utrom damage.',
   'Kunai':           'Throw Kunai that pierce enemies. (Alopex default)',
   'Utrom Rod':        'Strike a nearby enemy with lightning 4 times for 25 Utrom damage.',
   'Water Sweeper':    'Deal 80 Water damage to nearby enemies. Knocked back.',
@@ -647,7 +654,7 @@ const ENHANCEMENTS = {
   '1642479731':  ['Donatello - Tool (Hardened Shell)',   'tool'],
   '-2037524415': ['Raphael - Inspiration 1',             'inspiration'],  // Lv1:+5% / Lv2:+10% / Lv3:+15% Special Crit
   // Leo kit
-    '-180578088':  ['Tool (Utrom Shuriken)',           'tool'],  // Throw 4 Utrom Shurikens, 15/25/35 Utrom dmg. Charge: 11.2%/atk
+    '-180578088':  ['Shocking',                        'power'],  // Buff_Mixed_013_Metal_Utrom_Shocking
   '-1615068019': ['Tool (Shuriken)',                  'tool'],
   '1813693740':  ['Leo - Inspiration 1',            'inspiration'],  // Lv1:+5 / Lv2:+10 / Lv3:+15 Master Strike dmg
   '1864026597':  ['Leo - Inspiration 2',            'inspiration'],  // Lv1:+1 / Lv2:+2 Special charges
@@ -718,7 +725,9 @@ const ENHANCEMENTS = {
   '-235787709':  ['Quick Hands',            'power'],
   '-948395547':  ['Shuriken Engineer',      'power'],
   '-1463821367': ['Throwing Arts: Ricochet','power'],
-  '420963323':   ['Throwing Arts: Chakram',  'power'],
+  '420963323':   ['Tool (Utrom Shuriken)',  'tool'],  // BuffMarker_Ability_Utrom_001_ElectricShurikens
+  '-1984093787': ['Throwing Arts: Chakram', 'power'],  // Buff_Ninja_010_ThrowingArtsChakram
+  '1351481338':  ['Daydreamer',             'power'],  // Buff_Astral_006_Daydreamer
   '-1391222310': ['Throwing Mastery',       'power'],
   '1144465955':  ['Ninjutsu Tactics',     'power'],
   '-899837152':  ['Shinobi Supremacy',    'power'],
@@ -780,7 +789,7 @@ const ENHANCEMENTS = {
   '-1194047928': ['Cascade Drive',          'power'],
   // Raph masteries (confirmed via acquisition order — defer full mastery mapping)
   // Legendaries confirmed from Raph save (3 of these 4, one is a mastery)
-  '1583289433':  ['Shocking',               'power'],
+  '1583289433':  ['RoomReward: Bonus Max Health', 'internal'],  // Buff_RoomRewards_PermPowerUp_001_BonusMaxHealth
   '-311294544':  ['Tempered Shuriken',               'power'],
   '-1247950504':  ['Adrenaline',    'power'],
   '-2095601647':  ['First Strike',    'power'],
@@ -803,7 +812,7 @@ const ENHANCEMENTS = {
   '1121725528':  ['+30% Dash Attack damage, +1 Dash on kill',   'mastery'],
   '-19678530':   ['Raph: +[VAR1] Critical Hit damage.',              'mastery'],  // Buff_Mastery_Raphael_007
   '1360933634':  ['Internal: Leonardo Affinity 1',             'internal'],  // Buff_Affinity_Leonardo_001
-  '1312854464':  ['+50% Crit Hit damage',                       'mastery'],
+  '1312854464':  ['Spontaneous Combustion', 'power'],  // Buff_Mixed_006_Flame_Ooze_SpontaneousCombustion
   '1633481062':  ['Don: Tool charges 30% faster',               'mastery'],
   '1801257252':  ['Don: Special/Tool next attack Final Strike',  'mastery'],
   '1445359757':  ['Mikey: +[VAR1] Damage dealt and Move Speed for [VAR2] after defeating an enemy.',  'mastery'],  // Buff_Mastery_Michelangelo_001
@@ -882,8 +891,8 @@ const ENHANCEMENTS = {
   '1816645359': ['Slash: For every [INTERVAL]% of Max HP missing, you have +[MAG] Movement Speed.', 'mastery'],  // Buff_Mastery_Slash_008
   '1799867740': ['Slash: Activating your Special grants Light Shell for [DUR] seconds.', 'mastery'],  // Buff_Mastery_Slash_009
   '1118623109': ['Slash - Tool (Extinction Meteor)', 'tool'],  // Slash default tool
-  '446316656':   ['Slash - Inspiration 1 (+20% Max HP, -10% Move Speed)', 'inspiration'],  // confirmed v2.0.0
-  '1068290252':  ['Slash - Inspiration 2 (+2% dmg per 5% HP missing)', 'inspiration'],  // confirmed v2.0.0
+  '446316656':   ['Slash - Inspiration 1', 'inspiration'],  // confirmed v2.0.0
+  '1068290252':  ['Slash - Inspiration 2', 'inspiration'],  // confirmed v2.0.0
   '758141047':   ['Internal: Slash Affinity 1', 'internal'],  // Buff_Affinity_Slash_001
   '774918666':   ['Internal: Slash Affinity 2', 'internal'],  // Buff_Affinity_Slash_002
   // ── Co-op powers (v2 update) — buff_symbol = FNV("Buff_<tail>"), enhancement_symbol = FNV("*PowerSelect_<tail>*") ──
@@ -1210,8 +1219,8 @@ const INSP_TO_ALTAR = {
   'Michelangelo - Inspiration 1': '139671976',
   'Michelangelo - Inspiration 2': '190004833',
   // Slash
-  'Slash - Inspiration 1 (+20% Max HP, -10% Move Speed)': '1995828499',
-  'Slash - Inspiration 2 (+2% dmg per 5% HP missing)':    '2012606118',
+  'Slash - Inspiration 1': '1995828499',
+  'Slash - Inspiration 2':    '2012606118',
 };
 const INSP_LEVELS = {
   'Michelangelo - Inspiration 1': ['+5% Attack area & dmg', '+10% Attack area & dmg', '+15% Attack area & dmg'],
@@ -1228,8 +1237,8 @@ const INSP_LEVELS = {
   'Metalhead - Inspiration 2':    ['Tool Guard Break 3s', 'Tool Guard Break 6s', 'Tool Guard Break 9s'],
   'Alopex - Inspiration 1':       ['+8% Dodge (x2 vs projectiles)', '+10% Dodge (x2 vs projectiles)', '+12% Dodge (x2 vs projectiles)'],
   'Alopex - Inspiration 2':       ['+8% Crit & Move Speed', '+10% Crit & Move Speed', '+12% Crit & Move Speed'],
-  'Slash - Inspiration 1 (+20% Max HP, -10% Move Speed)': ['+25% Max HP, -10% Move Speed', '+30% Max HP, -10% Move Speed', '+35% Max HP, -10% Move Speed'],
-  'Slash - Inspiration 2 (+2% dmg per 5% HP missing)':    ['+2.5% dmg per 5% HP missing', '+3% dmg per 5% HP missing', '+4% dmg per 5% HP missing'],
+  'Slash - Inspiration 1': ['+25% Max HP, -10% Move Speed', '+30% Max HP, -10% Move Speed', '+35% Max HP, -10% Move Speed'],
+  'Slash - Inspiration 2':    ['+2.5% dmg per 5% HP missing', '+3% dmg per 5% HP missing', '+4% dmg per 5% HP missing'],
 };
 
 
@@ -1474,10 +1483,10 @@ const UPGRADE_LOOKUP = {
   '1352277601': ["Casey's Inspiration 2",'dragon',  3, lv=>`Next attack after Special is Final Attack +${lv?(lv==3?100:lv*33):0}% Crit Chance. (Casey Jones)`, true, 37],
   '-1142077053':["Metalhead Insp 1 (Boss Kill)",    'dragon',  3, lv=>`On Boss defeat, upgrade a random enhancement and gain Scrap. (Metalhead)`, true, 38],
   '-1125299434':["Metalhead Insp 2 (Guard Break)",  'dragon',  3, lv=>`Tool applies Guard Break for ${lv?lv+3:0}s. (Metalhead)`,  true,  39],
-  '-907883883': ["Alopex Insp 1",        'dragon',  3, lv=>`+${lv*2+6}% Dodge chance (doubled vs projectiles). (Alopex)`,                         true,  40],
-  '-958216740': ["Alopex Insp 2",        'dragon',  3, lv=>`+${lv*2+6}% Crit chance and Move Speed. (Alopex)`,                                    true,  41],
-  '1995828499': ["Slash Insp 1",         'dragon',  3, lv=>`+${[25,30,35][lv-1]}% Max Health and -10% Movement Speed. (Slash)`,                       true,  42],
-  '2012606118': ["Slash Insp 2",         'dragon',  3, lv=>`For every 5% of Max HP missing, deal +${[2.5,3,4][lv-1]}% more damage. (Slash)`,           true,  43],
+  '-907883883': ["Alopex Insp 1",        'dragon',  3, lv=>`+${lv?lv*2+6:0}% Dodge chance (doubled vs projectiles). (Alopex)`,                         true,  40],
+  '-958216740': ["Alopex Insp 2",        'dragon',  3, lv=>`+${lv?lv*2+6:0}% Crit chance and Move Speed. (Alopex)`,                                    true,  41],
+  '1995828499': ["Slash Insp 1",         'dragon',  3, lv=>`+${[0,25,30,35][lv]}% Max Health and -${lv?10:0}% Movement Speed. (Slash)`,                       true,  42],
+  '2012606118': ["Slash Insp 2",         'dragon',  3, lv=>`For every 5% of Max HP missing, deal +${[0,2.5,3,4][lv]}% more damage. (Slash)`,           true,  43],
   // === DREAMER (wiki order, sort 100+) ===
   // Turtle Power section
     '-1763992616': ['Perchance', 'dreamer', 10, lv=>`+${lv*2}% chance to draw Turtle Powers in Room Rewards.`, false, 100],
@@ -1715,7 +1724,6 @@ const POWER_ENH_SYMS = {
   '-2097731964': -1675634800,  // Illumination
   '1166508037': -1555501721,  // Inferno
   '152024873': 1251899811,  // Last Stand Protocol
-  '1583289433': -784344960,  // Legendary Unknown A
   '874267031': 446311077,  // Legendary Unknown B
   '-351582946': 604007250,  // Light Attacks
   '-14461045': -816142351,  // Light Embrace
@@ -1751,7 +1759,7 @@ const POWER_ENH_SYMS = {
   '92011809': -751076827,  // Special Damage (boost)
   '1587780353': 1922647055,  // Special Spice
   '-1186504473': -1854795579,  // Splash Damage
-  '1935875699': -1962358050,  // Spontaneous Combustion
+  '1935875699': -1962358050,  // Slippery - Buff_Mixed_008_Ninja_Ooze_Slippery
   '-1731294535': -1844096229,  // Still Waters
   '-1663813465': 679285281,  // Stormy Weather
   '2048730722': -392304362,  // Survival Matrix
@@ -1768,11 +1776,11 @@ const POWER_ENH_SYMS = {
   '-1375537276': 515841388,  // Unfortunate Odor
   '1747718790': 1346909886,  // Gift of the Dragon
   '1845016249': 1247824899,  // Dragon's Claw
-  '420963323': 776498099,  // Throwing Arts: Chakram
-  '-1984093787': 200384183,  // Unknown (Lv2, mixed run)
+  '420963323': 776498099,  // Tool: Utrom Shuriken - BuffMarker_Ability_Utrom_001_ElectricShurikens
+  '-1984093787': 200384183,  // Throwing Arts: Chakram - Buff_Ninja_010_ThrowingArtsChakram
   '-1616197290': -1629967754,  // Unknown Astral Dark power
   '441330377': 459567075,  // Unknown kit/mastery
-  '-180578088': -1763016193,  // Unknown power (Ninja/Utrom/Robotics run)
+  '-180578088': -1763016193,  // Shocking - Buff_Mixed_013_Metal_Utrom_Shocking (_EXTRA variant)
   '742510723': -106750543,  // Utrom Attacks
   '-1046008707': 597663615,  // Utrom Battery
   '1765260001': 121010935,  // Utrom Dash
@@ -1811,7 +1819,8 @@ const POWER_ENH_SYMS = {
   '656276786':   784345826,   // +100% Special Missiles damage (Metalhead mastery)
   '530038070':   270520654,   // Astral Presence
   '201029333':   -104084995,   // Michelangelo - Inspiration 1
-  '1312854464':  422295100,   // +50% Crit Hit damage (mastery)
+  '1312854464':  422295100,   // Spontaneous Combustion - Buff_Mixed_006_Flame_Ooze_SpontaneousCombustion
+  '1351481338': -1206723062,  // Daydreamer - Buff_Astral_006_Daydreamer
   '-1731901020':  1278730748,   // Incendiary Strikes
   '-1068283913':  1190583709,   // Flame Strike
   '1361471662':  -380943050,   // Unknown Mikey A
@@ -1949,7 +1958,7 @@ const POWER_ENH_SYMS = {
 const TOOL_ENH_SYMS = {
   '-2003791131': -2019579539,  // Tool (Water Sweep)
   '-630557252':  547447264,   // Tool (Landmines) — confirmed
-  '-180578088':  -1763016193,  // Tool: Utrom Shuriken
+  '420963323':   776498099,    // Tool: Utrom Shuriken
   '319898966':  -1656781500,  // Tool: Shuriken Storm
   '325923318': 2143337380,  // Tool: Utrom Drone
   '-876652360':  -2085879898,  // Casey Jones - Tool (The Juice)
@@ -2208,7 +2217,7 @@ function renderRun(){
             ${Object.keys(ARTIFACTS).map(s=>`<option value="${s}"${s===eqSym?' selected':''}>${ARTIFACTS[s][0]}</option>`).join('')}
           </select>
         </div>
-        <div class="run-row"><span class="run-lbl">Artifact Lv</span><span style="font-family:var(--fm);font-size:13px;color:var(--g)">Lv ${eqArt.level}</span></div>
+        <div class="run-row"><span class="run-lbl">Artifact Lv</span><span id="run-art-lv" style="font-family:var(--fm);font-size:13px;color:var(--g)">Lv ${eqArt.level}</span></div>
         <div class="run-row"><span class="run-lbl">Tool</span>
           <select class="run-select" id="run-tool-sym" style="color:#fb923c;opacity:.5;cursor:not-allowed;" disabled title="Tool editing is temporarily disabled while the tool mechanism is being verified.">
             ${Object.entries(ENHANCEMENTS).filter(([s,v])=>v[1]==='tool').map(([s,v])=>{
@@ -2249,7 +2258,7 @@ function renderRun(){
   renderRoomSequence();
   renderBoosts();
   const treeColor={'Astral (Dark)':'#a78bfa','Astral (Light)':'#e0c97f','Flame':'#f97316','Ninja':'#14b8a6',
-                   'Ooze':'#7c3aed','Robotics':'#c0c0c0','Utrom':'#38bdf8','Water':'#3b82f6','Legendary':'#ffd600'};
+                   'Ooze':'#7c3aed','Robotics':'#c0c0c0','Robotics & Flame':'#fb7185','Utrom':'#38bdf8','Utrom & Robotics':'#2dd4bf','Water':'#3b82f6','Legendary':'#ffd600'};
   const catColor={'inspiration':'#a78bfa','tool':'#fb923c','power':'var(--g)','special':'#38bdf8'};
   
 // Slot-based mutual exclusions — adding one removes the other from run.enhancements
@@ -2257,7 +2266,7 @@ function renderRun(){
 const POWER_SLOTS = {
   strike: [-54411067, -1068283913, -27946384, -1936580441, 85174008, 65597839],
   // Ooze Strike, Flame Strike, Utrom Strike, Nightfall, Torrential Strike, Charge Attacks
-  charged: [-371414428, 1066694247, -150579913, -1850496697, 1583289433],
+  charged: [-371414428, 1066694247, -150579913, -1850496697, -180578088],
   // Blade Matrix, Laser Strike, Overdrive, Photon Lance, Shocking
   abilities: [1212610709, -549683561, -1569557381, -1516693114, -312114001, -1400563463],
   // Ooze Abilities, Flame Abilities, Water Abilities, Utrom Abilities, Shadow Abilities, Power Surge
@@ -2271,10 +2280,10 @@ Object.entries(POWER_SLOTS).forEach(([slot,syms])=>syms.forEach(s=>SYM_TO_SLOT[s
 // Tag-based mutual exclusions — picking one removes the other
 // Each inner array is a group where only one can be active
 const POWER_EXCLUSIONS = [
-  [-1463821367, 420963323],  // Throwing Arts: Ricochet vs Chakram
+  [-1463821367, -1984093787],  // Throwing Arts: Ricochet vs Chakram
 ];
 
-const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Robotics','Utrom','Water','Legendary'];
+const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Robotics','Robotics & Flame','Utrom','Utrom & Robotics','Water','Legendary'];
 
   function buildEnhGrid(){
     const container=document.getElementById('enh-grid');
@@ -2448,8 +2457,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
   {label:'Shared',color:'#a78bfa',entries:[
       {sym:'1121725528',name:'+[VAR1] Dash Attack damage. Gain 1 charge of Dash upon defeating an enemy.', chars:'All'},
       {sym:'1155280766',name:'+[VAR1] damage to enemies with a Barrier.', chars:'All'},
-      {sym:'1138503147',name:'+[VAR1] damage to Bosses.', chars:'All'},
-      {sym:'1312854464',name:'+50% Crit Hit damage', chars:'Raph/Alopex'}
+      {sym:'1138503147',name:'+[VAR1] damage to Bosses.', chars:'All'}
     ]},
   {label:'Michelangelo',color:'#f97316',entries:[
       {sym:'1445359757',name:'+[VAR1] Damage dealt and Move Speed for [VAR2] after defeating an enemy.'},
@@ -2595,8 +2603,8 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     const color=treeColor[tree]||'var(--mu)';
     const showUnlock=unlock&&unlock!=='Initial'&&unlock!=='Secondary';
     const lv=active?eObj.level:0;
-    const desc=lv>0?powerDesc(name,lv):(info[2]?info[2].split('/')[0]:'');
-    const isLocked=tree==='Legendary'||name.startsWith('Mastery')||name==='Gift of the Dragon'||name==='Gift of the Dreamer'||name==='Gift Of the Dreamer';
+    const desc=powerDesc(name,lv||1);
+    const isLocked=isLockedPower(name);
     const sym=Object.entries(ENHANCEMENTS).find(([s,v])=>v[0]===name)?.[0]||null;
     const noEnh=active?false:!hasEnhSym(sym||'');
     const symStr=active?` &middot; buff: ${eObj.buff_symbol}`:'';
@@ -2726,7 +2734,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     // Inject missing powers
     Object.entries(POWER_INFO).forEach(([name,info])=>{
       if(useSelection&&!selected.has(name))return;
-      if(info[0]==='Legendary')return;
+      if(isLockedPower(name))return;
       const symEntry=Object.entries(ENHANCEMENTS).find(([s,v])=>v[0]===name&&v[1]==='power');
       if(!symEntry)return;
       const symInt=parseInt(symEntry[0]);
@@ -2743,7 +2751,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       const name=enhName(e.buff_symbol);
       if(!name)return;
       if(useSelection&&!selected.has(name))return;
-      if(POWER_INFO[name]?.[0]==='Legendary')return;
+      if(isLockedPower(name))return;
       e.level=3;
     });
     markDirty();buildEnhGrid();
@@ -2755,7 +2763,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       const name=btn.dataset.pname;
       const d=parseInt(btn.dataset.d);
       const info=POWER_INFO[name];if(!info)return;
-      const isLocked=info[0]==='Legendary'||name.startsWith('Mastery')||name==='Quick Feet'||name==='Gift of the Dragon'||name==='Gift of the Dreamer';
+      const isLocked=isLockedPower(name);
       // Find buff_symbol for this power from ENHANCEMENTS reverse lookup
       const sym=Object.entries(ENHANCEMENTS).find(([s,v])=>v[0]===name)?.[0];
       const symInt=sym?parseInt(sym):null;
@@ -2827,7 +2835,13 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     else{rs.lucky_dice.value=total;if(rs.lucky_dice.values?.length)rs.lucky_dice.values[0].value=total;}
     markDirty();});
   document.getElementById('run-art-sym').addEventListener('change',e=>{
-    eqArt.artifact_symbol=parseInt(e.target.value);markDirty();});
+    const sym=parseInt(e.target.value);
+    const inv=lt.artifact_inventory;
+    const owned=inv.artifact_levels[inv.artifact_symbols.indexOf(sym)];  // undefined if not owned
+    eqArt.artifact_symbol=sym;
+    eqArt.level=Math.max(1,Math.min(owned||1,artMaxLevel(sym)));
+    document.getElementById('run-art-lv').textContent='Lv '+eqArt.level;
+    markDirty();});
   document.getElementById('run-tool-sym').addEventListener('change',e=>{
     // TOOL INJECTION DISABLED: the tool mechanism (equipped pool counter vs accumulating
     // tool entries) is not yet fully understood. Editing tools here produced saves the game
