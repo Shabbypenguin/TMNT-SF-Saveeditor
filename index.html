@@ -961,8 +961,7 @@ function enhName(buff_sym){
   return e?e[0]:null;
 }
 // Symbols we don't have enh_sym for — injection won't work
-const NO_ENH_SYM = new Set(['-1854552503','-1340414882','-1274020767','-274920327','143260484','1141745441','1557023907']);
-function hasEnhSym(sym){return !NO_ENH_SYM.has(Number(sym))&&!NO_ENH_SYM.has(String(sym));}
+function hasEnhSym(sym){return !!POWER_ENH_SYMS[String(sym)];}
 function enhCat(buff_sym){
   const e=ENHANCEMENTS[String(buff_sym)];
   if(!e)return 'power';
@@ -1996,6 +1995,13 @@ const POWER_ENH_SYMS = {
   '-1425859366': 1949515390,  // Internal: Raphael Affinity 2
   '758141047': 778670613,  // Internal: Slash Affinity 1
   '774918666': -1939744950,  // Internal: Slash Affinity 2
+  '-1340414882': -2131685568,  // Heal (boost)
+  '143260484': -1908959898,  // Critical Damage (boost)
+  '-274920327': 2116514717,  // Movement Speed (boost)
+  '1557023907': 464955087,  // Barrier Damage (boost)
+  '-1854552503': 1427834821,  // Tool Damage (boost)
+  '1141745441': 15524397,  // Attack Damage (boost)
+  '-1274020767': -526829563,  // Special Charge (boost)
 };
 
 
@@ -2070,19 +2076,19 @@ function syncCoop(){
 
 // Known boosts — name, description. roomDuration is per-instance in the save.
 const BOOSTS = {
-  '-1340414882': ['Heal',              'Heal at the start of each room.',          4],
-  '617543826':   ['Damage',            '+? bonus damage.',                         4],
-  '1009834748':  ['Critical Chance',   '+? Critical Hit chance.',                  4],
-  '143260484':   ['Critical Damage',   '+100% Critical Hit damage.',               9],
-  '-2122367194': ['Elemental Damage',  '+? Elemental damage.',                     4],
-  '-274920327':  ['Movement Speed',    '+? Movement Speed.',                       4],
-  '1557023907':  ['Barrier Damage',    '+? damage against Barriers.',              4],
-  '92011809':    ['Special Damage',    '+100% Special Damage.',                    4],
-  '-1854552503': ['Tool Damage',       '+? Tool Damage.',                          4],
-  '1141745441':  ['Attack Damage',     '+50% Attack Damage.',                      4],
-  '-717407322':  ['Dash Attack Damage','+? Dash Attack Damage.',                   4],
-  '-1274020767': ['Special Charge',    '+? Special Charge rate.',                  4],
-  '1016348431':  ['Tool Charge',       '+? Tool Charge rate.',                     4],
+  '-1340414882': ['Heal',              'Recover [VAR1] health upon entering a new room. Lasts [VAR2] rooms.',          4],
+  '617543826':   ['Damage',            '+[VAR1] Damage dealt. Lasts [VAR2] rooms.',                         4],
+  '1009834748':  ['Critical Chance',   '+[VAR1] Global Critical Hit chance. Lasts [VAR2] rooms.',                  4],
+  '143260484':   ['Critical Damage',   '+[VAR1] Critical Hit damage. Lasts [VAR2] rooms.',               9],
+  '-2122367194': ['Elemental Damage',  '+[VAR1] Elemental damage. Lasts [VAR2] rooms.',                     4],
+  '-274920327':  ['Movement Speed',    '+[VAR1] Move Speed. Lasts [VAR2] rooms.',                       4],
+  '1557023907':  ['Barrier Damage',    '+[VAR1] damage to enemies with a Barrier. Lasts [VAR2] rooms.',              4],
+  '92011809':    ['Special Damage',    '+[VAR1] Special damage. Lasts [VAR2] rooms.',                    4],
+  '-1854552503': ['Tool Damage',       '+[VAR1] Tool damage. Lasts [VAR2] rooms.',                          4],
+  '1141745441':  ['Attack Damage',     '+[VAR1] Attack damage. Lasts [VAR2] rooms.',                      4],
+  '-717407322':  ['Dash Attack Damage','+[VAR1] Dash Attack damage. Lasts [VAR2] rooms.',                   4],
+  '-1274020767': ['Special Charge',    'Special charges [VAR1] faster. Lasts [VAR2] rooms.',                  4],
+  '1016348431':  ['Tool Charge',       'Tool charges [VAR1] faster. Lasts [VAR2] rooms.',                     4],
 };
 
 function renderBoosts(){
@@ -2131,7 +2137,7 @@ function renderBoosts(){
   const addWrap=document.createElement('div');
   addWrap.style.cssText='margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
   addWrap.innerHTML=`
-    <select id="boost-add-sym" class="run-select" style="flex:1;min-width:200px;">
+    <select id="boost-add-sym" class="run-select" style="width:240px;flex:0 0 auto;text-align:left;">
       ${Object.entries(BOOSTS).map(([s,v])=>`<option value="${s}"${!hasEnhSym(s)?' disabled':''}>${v[0]}${!hasEnhSym(s)?' (no enh_sym)':''}</option>`).join('')}
       <option value="custom">Custom (enter buff_symbol)</option>
     </select>
