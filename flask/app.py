@@ -236,6 +236,9 @@ if __name__ == '__main__':
     import time
     time.sleep(0.5)
 
+    # Allow the editor's manual-file Save to trigger browser downloads
+    webview.settings['ALLOW_DOWNLOADS'] = True
+
     # Open pywebview window — closing it exits the process
     webview.create_window(
         'TMNT: Splintered Fate — Save Editor',

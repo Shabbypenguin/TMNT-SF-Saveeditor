@@ -563,12 +563,21 @@ const TOOLS = {
   'Kunai':           'Throw Kunai that pierce enemies. (Alopex default)',
   'Utrom Rod':        'Strike a nearby enemy with lightning 4 times for 25 Utrom damage.',
   'Water Sweeper':    'Deal 80 Water damage to nearby enemies. Knocked back.',
+  // Co-op tools (v2)
+  'Tool: Shadow Pact':    'Grant yourself and the closest player a Dark Shell for [DUR]. Each enemy defeated extends it by [EXT].',
+  'Tool: Sacred Shell':   'Grant all players a Light Shell and +[DMG] damage boost for [DUR].',
+  'Tool: Ring of Fire':   'Summon a ring of fire at your position for [DUR] that deals [DMG] Flame damage per second to enemies. Players within range deal [BONUS] bonus Flame damage.',
+  'Tool: Ricochet Star':  'Throw a Shuriken that bounces between you and the closest player [BOUNCES] times, dealing [DMG] damage to and piercing every enemy in its path.',
+  'Tool: Deluge of Ooze': 'For [DUR], you and the closest player cause a burst of Ooze whenever you Final Strike, dealing [DMG] damage and applying [STK] stacks of Ooze to nearby enemies.',
+  'Tool: Synced Strike':  'For the next [DUR], you and the closest player trigger a Photon Lance dealing [DMG] damage whenever you Final Strike.',
+  'Tool: Tether Beam':    'Tether to the closest player for [DUR]. Enemies caught in the beam will take [DMG] Utrom damage every second.',
+  'Tool: Bubble Trouble': 'Spawn a bubble on you and the farthest player for [DUR]. The bubble deals [DMG] Water damage and Freezes enemies, and grants [PDMG] bonus Water damage to players.',
 };
 
 const ENHANCEMENTS = {
   // Internal affinity buffs — not player-facing, filter from display
   '-1048629535': ['Internal: Alopex Affinity 1',   'internal'],
-  '-1098962392': ['Alopex: Tool deals +25 Flame damage', 'mastery'],
+  '-1098962392': ['Internal: Alopex Affinity 2',   'internal'],  // Buff_Affinity_Alopex_002
   '1105143980':  ['Internal: Casey Affinity 1',    'internal'],
   '1155476837':  ['Internal: Casey Affinity 2',    'internal'],
   '-1512743178': ['Internal: Donatello Affinity 1','internal'],
@@ -789,15 +798,15 @@ const ENHANCEMENTS = {
   '859597768':  ['Leo: Dash Attack applies Master Strike', 'mastery'],
   '792487292':  ['Leo: Special grants Light Shell for 2s', 'mastery'],
   '876375387':  ['Special charges 30% faster', 'mastery'],
-  '1361471662':  ['Mikey: Improve Inspiration (Atk area & dmg)', 'mastery'],  // Buff_Mastery_Michelangelo_004
+  '1361471662':  ["Mikey: Improve Michelangelo's Inspiration: +[VAR1] Attack area size. +[VAR2] Attack damage.", 'mastery'],  // Buff_Mastery_Michelangelo_004
   // ── Masteries (confirmed buff_syms) ──
   '1121725528':  ['+30% Dash Attack damage, +1 Dash on kill',   'mastery'],
-  '-19678530':   ['+50% damage to Barrier enemies',              'mastery'],
-  '1360933634':  ['+10% Utrom dmg per Utrom power',             'mastery'],
+  '-19678530':   ['Raph: +[VAR1] Critical Hit damage.',              'mastery'],  // Buff_Mastery_Raphael_007
+  '1360933634':  ['Internal: Leonardo Affinity 1',             'internal'],  // Buff_Affinity_Leonardo_001
   '1312854464':  ['+50% Crit Hit damage',                       'mastery'],
   '1633481062':  ['Don: Tool charges 30% faster',               'mastery'],
   '1801257252':  ['Don: Special/Tool next attack Final Strike',  'mastery'],
-  '1445359757':  ['Mikey: Improve Inspiration (Atk area/dmg)',  'mastery'],
+  '1445359757':  ['Mikey: +[VAR1] Damage dealt and Move Speed for [VAR2] after defeating an enemy.',  'mastery'],  // Buff_Mastery_Michelangelo_001
   '1395026900':  ['Mikey: +[VAR1] Elemental damage.',           'mastery'],  // Buff_Mastery_Michelangelo_002
   '441330377':   ['Alopex: +2 Dashes',                          'mastery'],
   '656276786':  ['+100% Special Missiles damage',               'mastery'],
@@ -877,6 +886,40 @@ const ENHANCEMENTS = {
   '1068290252':  ['Slash - Inspiration 2 (+2% dmg per 5% HP missing)', 'inspiration'],  // confirmed v2.0.0
   '758141047':   ['Internal: Slash Affinity 1', 'internal'],  // Buff_Affinity_Slash_001
   '774918666':   ['Internal: Slash Affinity 2', 'internal'],  // Buff_Affinity_Slash_002
+  // ── Co-op powers (v2 update) — buff_symbol = FNV("Buff_<tail>"), enhancement_symbol = FNV("*PowerSelect_<tail>*") ──
+  '-2006557296': ['Shared Warmth',         'power'],  // When a player consumes a Splinter's Revive, heal all players for [MAG] of their Max Health.
+  '1925794715':  ["Splinter's Grace",      'power'],  // Upon picking this power, the player with the lowest current Health gains [MAG] Max Health and heals for [DMG] of their Health.
+  '-720778358':  ['Flash of Inspiration',  'power'],  // Whenever a player defeats an enemy afflicted by Blinding Light, recharge their Tool by [PCT].
+  '-480763076':  ['Dark Resonance',        'power'],  // All players deal [DMG] more damage against enemies affected by Darkness.
+  '342147618':   ['Shadow Finisher',       'power'],  // All players' Final Strike applies Darkness for [DUR].
+  '-871578474':  ['Dark Omen',             'power'],  // At the start of a Boss fight, all players gain Dark Shell for [DUR].
+  '-90483551':   ['Ignited Spark',         'power'],  // When a player defeats an enemy affected by your Inferno, it explodes, dealing Flame damage equal to [MULT]x your Inferno's damage.
+  '437110589':   ['Passing the Torch',     'power'],  // The first player you touch while affected by Rapid Fire also gains its effects, for as long as you have Rapid Fire active.
+  '-697136419':  ['Twin Blast',            'power'],  // The closest player deals +[DMG] Flame damage on their Special. This can trigger your Inferno.
+  '244797729':   ['Drone Reinforcement',   'power'],  // When any player expends a Splinter's Revive, spawn a drone to fight for your team for [DUR].
+  '915943249':   ['Charge Amplifier',      'power'],  // When your Robotics Charge Effect activates, increase the closest player's damage by [PCT] for the rest of the room.
+  '-1405554074': ['Shared Charge',         'power'],  // Your Robotics Charge Effect also triggers on the closest player.
+  '-1634740700': ['Shuriken Avenger',      'power'],  // When any player takes a hit, automatically throw a Shuriken at the attacker.
+  '133732498':   ['Kunai Assist',          'power'],  // When any player deals damage with a Tool, throw a Kunai at the target for [DMG] damage.
+  '-1859514983': ['Adrenaline Resonance',  'power'],  // When any player gains Adrenaline, all players gain [STK] Adrenaline stack(s).
+  '148358434':   ['Slippery Floor',        'power'],  // Enemies affected by Ooze deal [MAG] less damage to players.
+  '1528243669':  ['Safe Storage',          'power'],  // All players' Boosts last for an additional [STK] rooms.
+  '485229413':   ['Goo Get Them!',         'power'],  // All players have additional [MAG] Multi-hit against enemies affected by Ooze.
+  '1716322134':  ['Voltage Spike',         'power'],  // All players' Tool damage causes [STK] Electrified for [DUR] once every [CD] per player.
+  '-1080948434': ['Conductor',             'power'],  // When a player defeats an enemy, a Lightning Strike hits a nearby enemy for [DMG] Utrom damage.
+  '2037812056':  ['Chain Reaction',        'power'],  // Players' Specials have a [PROC] chance to trigger a Chain Lightning, dealing [DMG] Utrom damage per link.
+  '1568352338':  ['Ripple Effect',         'power'],  // When landing a Still Waters Final Strike, the closest player's next attack is a Final Strike and deals +[MAG] Water damage.
+  '-1925965424': ['Surfing Lesson',        'power'],  // When Dashing through a player, grant them +[DMG] Water damage per Torrent Stack you have, for [DUR].
+  '1489909645':  ['Cold Snap',             'power'],  // When players attack enemies affected by Freeze, they deal an additional [MAG] Water damage.
+  // ── Co-op tools (v2 update) — buff_symbol = FNV("BuffMarker_Ability_Coop_*") ──
+  '-1995359322': ['Tool: Shadow Pact',    'tool'],
+  '-1098472530': ['Tool: Sacred Shell',   'tool'],
+  '-2117449973': ['Tool: Ring of Fire',   'tool'],
+  '2045044766':  ['Tool: Ricochet Star',  'tool'],
+  '388640405':   ['Tool: Deluge of Ooze', 'tool'],
+  '1403147055':  ['Tool: Synced Strike',  'tool'],
+  '1984642863':  ['Tool: Tether Beam',    'tool'],
+  '-1868324493': ['Tool: Bubble Trouble', 'tool'],
 };
 
 function enhName(buff_sym){
@@ -884,7 +927,7 @@ function enhName(buff_sym){
   return e?e[0]:null;
 }
 // Symbols we don't have enh_sym for — injection won't work
-const NO_ENH_SYM = new Set(['-1854552503','-1340414882','-1274020767','-274920327','-19678530','143260484','1141745441','1395026900','1445359757','1557023907']);
+const NO_ENH_SYM = new Set(['-1854552503','-1340414882','-1274020767','-274920327','143260484','1141745441','1557023907']);
 function hasEnhSym(sym){return !NO_ENH_SYM.has(Number(sym))&&!NO_ENH_SYM.has(String(sym));}
 function enhCat(buff_sym){
   const e=ENHANCEMENTS[String(buff_sym)];
@@ -1678,7 +1721,7 @@ const POWER_ENH_SYMS = {
   '-14461045': -816142351,  // Light Embrace
   '652837307': 1388992997,  // Lingering Darkness
   '-160562649': -1251358031,  // Living Ingredients
-  '1360933634': -772830566,  // Mastery: Utrom Domination
+  '1360933634': -772830566,  // Leonardo Affinity 1
   '-630557252':  547447264,  // Metalhead - Inspiration 1
   '-1936580441': 293730993,  // Nightfall
   '590707888': -1632094876,  // Ooze Attack
@@ -1780,12 +1823,126 @@ const POWER_ENH_SYMS = {
   '847880770':  -933769154,   // Alopex - Inspiration 2
   '831103151':  1784646409,   // Alopex - Inspiration 1
   '458107996':  -1720684752,  // Alopex: +25% Elemental damage
-  '-1098962392': -1470477712,  //
+  '-1098962392': -1470477712,  // Alopex Affinity 2
   '491663234':  -1586757990,  // Alopex: Dashing through enemy Guard Break 2s Alope
   '859597768':  -1089165024,  // Leo: Dash Attack applies Master Strikex: Tool deals +25 Flame damage
   '1385262376':  -1469394016, // Shatter
   '446316656':   876414814,   // Slash - Inspiration 1 (+20% Max HP, -10% Move Speed)
   '1068290252':  2136969592,  // Slash - Inspiration 2 (+2% dmg per 5% HP missing)
+  // ── Masteries (per-hero, Common, Co-op) — buff → enhancement_symbol ──
+  '1138503147': 660144537,  // +[VAR1] damage to Bosses.
+  '1155280766': -984503410,  // +[VAR1] damage to enemies with a Barrier.
+  '177936144': -131542128,  // Alopex (Co-op): Adrenaline on Special kill
+  '407775139': 2070512689,  // Alopex: Buff_Mastery_Alopex_004
+  '424552758': -111019066,  // Alopex: Buff_Mastery_Alopex_007
+  '592328948': 2036118808,  // Alopex: Buff_Mastery_Alopex_009
+  '609106567': -1554041395,  // Alopex: Dash Attack & Final Strike Water Damage
+  '390997520': 23496076,  // Alopex: Special kill grants Tool Charge + Adrenaline
+  '508440853': -2089939465,  // Alopex: Light Shell + Move Speed after Special
+  '1509367917': 847587675,  // Casey (Co-op): Special Puck bounces off players
+  '1948254301': -1576377425,  // Casey: [VAR1] Dash cooldown.
+  '1730145254': 403822902,  // Casey: +[VAR1] damage to Bosses/MOUSERs/Super Soldiers
+  '1881143825': 436245307,  // Casey: +[VAR1] Primary Atk area, +[VAR2] Primary Atk dmg
+  '1830810968': 174308,  // Casey: +[VAR1] Special Crit chance
+  '1914699063': 34568189,  // Casey: Dash Attacks +[DAM] dmg, Guard Break
+  '1931476682': -2146963566,  // Casey: -75% projectile/hazard damage
+  '1746922873': -99358573,  // Casey: Special charges [VAR1] faster
+  '1847588587': 436539497,  // Casey: Special extra Utrom damage
+  '1897921444': -1744006520,  // Casey: Special projectiles bounce more targets
+  '2028291941': 1379886179,  // Don (Co-op): closest player invulnerable
+  '1750924395': -595137199,  // Don: +[VAR] all damage dealt
+  '1818034871': 1687207365,  // Don: +[VAR1] dmg to Bosses/Mousers/Super Soldiers
+  '1734146776': -494618580,  // Don: +[VAR1] Tool charge(s)
+  '1784479633': 2088884483,  // Don: Every other Attack Utrom damage
+  '1851590109': 1686913175,  // Don: invulnerability after Tool
+  '1834812490': 42559418,  // Don: Special and Tool Utrom damage
+  '1650258681': 1550720747,  // Don: Special gains Dash bonuses
+  '835006239': -2105138787,  // Leo (Co-op): closest player Light Shell
+  '758932054': 1190913874,  // Leo: +[VAR1] Master Strike damage
+  '742154435': -922521667,  // Leo: Special recharges Tool
+  '775709673': 1761500015,  // Leo: Light Shell on Master Strike
+  '809264911': -520550359,  // Leo: Master Strike Guard Break
+  '826042530': -1091430690,  // Leo: Special Utrom damage
+  '842820149': -520844549,  // Leo: Special gains Dash bonuses
+  '572908884': 1737566740,  // Metalhead (Co-op): Dash projectile Overdrive
+  '689832024': 248447756,  // Metalhead: +[VAR1] dmg to Bosses/MOUSERs/Super Soldiers
+  '639499167': -1329089715,  // Metalhead: Buff_Mastery_Metalhead_004
+  '622721548': -2033896808,  // Metalhead: Buff_Mastery_Metalhead_005
+  '673054405': -1866267713,  // Metalhead: Buff_Mastery_Metalhead_006
+  '555611072': 784051636,  // Metalhead: Dash Attack Final Strike tag
+  '706609643': -1999502927,  // Metalhead: Final Strike slower, bigger explosion
+  '605943929': 146355019,  // Metalhead: invulnerability after Special
+  '589166310': -1497998738,  // Metalhead: Move Speed during Special
+  '1008459690': -1708760194,  // Metalhead: Shotgun primary shots
+  '-1913748343': 1617567815,  // Mikey (Co-op): Torrent Strike stack
+  '1311138805': 1933823919,  // Mikey: [VAR1] Dash cooldown
+  '1378249281': -884124525,  // Mikey: +[VAR1] Elemental Effects chance
+  '1445359757': 1935103847,  // Mikey: +[VAR1] Damage & Move Speed after kill
+  '1395026900': -916841120,  // Mikey: +[VAR1] Elemental damage
+  '1327916424': -246427908,  // Mikey: +[VAR1] Multi-Hit chance
+  '1344694043': 1800588705,  // Mikey: +[VAR1] Multi-Hit damage
+  '1411804519': -212034027,  // Mikey: Special area size, charges faster
+  '1294361186': 1363237778,  // Mikey: -75% projectile/hazard damage
+  '620578792': 242260220,  // Raph (Co-op): Multi-crit chance
+  '-36456149': 1380482229,  // Raph: +[VAR1] Attack Crit chance
+  '-103566625': -903142263,  // Raph: +[VAR1] Crit dmg per kill (encounter)
+  '-19678530': 809601898,  // Raph: +[VAR1] Critical Hit damage
+  '64209565': -1439040333,  // Raph: +[VAR1] Special Crit chance
+  '-53233768': 675675136,  // Raph: +[VAR1] Special dmg below [VAR2] HP
+  '47431946': 1211573206,  // Raph: +[VAR1] Special damage
+  '-120344244': -1339507452,  // Raph: Crits deal any-element damage
+  '13876708': -801343716,  // Raph: Crits Multi-Crit chance
+  '-2900911': 1380188039,  // Raph: Instantly defeat below [VAR1] HP
+  '-1056098512': 1677667312,  // Slash (Co-op): enraged movement/damage
+  '1967643930': 1668238714,  // Slash: +[VAR1] Crit chance (Enraged x2)
+  '1883755835': 1030542097,  // Slash: +[VAR1] Elemental Damage
+  '1900533454': -1150989658,  // Slash: Special grants Dark Shell
+  '1799867740': -1151283848,  // Slash: Special grants Light Shell
+  '1866978216': 1131060716,  // Slash: All attacks Final Strikes
+  '1934088692': -613120112,  // Slash: Enraged kills extend duration
+  '1816645359': -446476755,  // Slash: Move Speed per missing HP
+  '1984421549': -982374825,  // Slash: Special Guard Break
+  '1917311073': -580403517,  // Slash: Tool Ooze stacks
+  // ── Co-op powers (v2) ──
+  '-1859514983': 1312853207,  // Adrenaline Resonance
+  '2037812056': -252203488,  // Chain Reaction
+  '915943249': -1651010653,  // Charge Amplifier
+  '1489909645': -727480457,  // Cold Snap
+  '-1080948434': 1218260530,  // Conductor
+  '-871578474': 1665230230,  // Dark Omen
+  '-480763076': 1201077240,  // Dark Resonance
+  '244797729': -1461920233,  // Drone Reinforcement
+  '-720778358': -601119426,  // Flash of Inspiration
+  '485229413': -747676277,  // Goo Get Them!
+  '-90483551': -1584299041,  // Ignited Spark
+  '133732498': -2087305522,  // Kunai Assist
+  '437110589': -1690407469,  // Passing the Torch
+  '1568352338': -829448402,  // Ripple Effect
+  '1528243669': -1610495565,  // Safe Storage
+  '342147618': 1399838394,  // Shadow Finisher
+  '-1405554074': -2033839374,  // Shared Charge
+  '-2006557296': 1387537708,  // Shared Warmth
+  '-1634740700': 785074852,  // Shuriken Avenger
+  '148358434': -919880226,  // Slippery Floor
+  '1925794715': -582716563,  // Splinter's Grace
+  '-1925965424': 841944116,  // Surfing Lesson
+  '-697136419': 1026786151,  // Twin Blast
+  '1716322134': 1125785430,  // Voltage Spike
+  // ── Internal affinity buffs (player-facing filter) ──
+  '-1048629535': -1839732425,  // Internal: Alopex Affinity 1
+  '1105143980': -804407964,  // Internal: Casey Affinity 1
+  '1155476837': -368336965,  // Internal: Casey Affinity 2
+  '-1512743178': -1321057442,  // Internal: Donatello Affinity 1
+  '-1529520797': -750177111,  // Internal: Donatello Affinity 2
+  '1344156015': 871817381,  // Internal: Leonardo Affinity 2
+  '2113377231': -882997547,  // Internal: Metalhead Affinity 1
+  '2130154850': 693554186,  // Internal: Metalhead Affinity 2
+  '772501084': 816383188,  // Internal: Mikey Affinity 1
+  '822833941': 178686571,  // Internal: Mikey Affinity 2
+  '-1442636985': 372963657,  // Internal: Raphael Affinity 1
+  '-1425859366': 1949515390,  // Internal: Raphael Affinity 2
+  '758141047': 778670613,  // Internal: Slash Affinity 1
+  '774918666': -1939744950,  // Internal: Slash Affinity 2
 };
 
 
@@ -1810,6 +1967,15 @@ const TOOL_ENH_SYMS = {
   '785524961':  -1970154591,  // Tool (Fireball)
   '-682882212':  842366194,   // Tool (Meteor Storm)
   '1118623109':  157063455,   // Slash - Tool: Extinction Meteor
+  // ── Co-op tools (v2) ──
+  '-1995359322': 935751316,    // Tool: Shadow Pact
+  '-1098472530': 771997468,    // Tool: Sacred Shell
+  '-2117449973': -1134815709,  // Tool: Ring of Fire
+  '2045044766':  -206411060,   // Tool: Ricochet Star
+  '388640405':   -361662595,   // Tool: Deluge of Ooze
+  '1403147055':  -1494589617,  // Tool: Synced Strike
+  '1984642863':  -95950929,    // Tool: Tether Beam
+  '-1868324493': -1304858389,  // Tool: Bubble Trouble
 };
 
 const HERO_DEFAULT_TOOL = {
@@ -2280,101 +2446,109 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
 
     const MASTERY_GROUPS=[
   {label:'Shared',color:'#a78bfa',entries:[
-      {sym:'1121725528',name:'+30% Dash Attack damage, +1 Dash on kill', chars:'All'},
-      {sym:'1155280766',name:'+[VAR1] damage to enemies with a Barrier', chars:'All'},
-      {sym:'1138503147',name:'+[VAR1] damage to Bosses', chars:'All'},
-      {sym:'1360933634',name:'+10% Utrom dmg per Utrom power', chars:'Leo/Metalhead'},
+      {sym:'1121725528',name:'+[VAR1] Dash Attack damage. Gain 1 charge of Dash upon defeating an enemy.', chars:'All'},
+      {sym:'1155280766',name:'+[VAR1] damage to enemies with a Barrier.', chars:'All'},
+      {sym:'1138503147',name:'+[VAR1] damage to Bosses.', chars:'All'},
       {sym:'1312854464',name:'+50% Crit Hit damage', chars:'Raph/Alopex'}
     ]},
   {label:'Michelangelo',color:'#f97316',entries:[
-      {sym:'1445359757',name:'+[VAR1] Damage & Move Speed for [VAR2] after kill'},
-      {sym:'1395026900',name:'+[VAR1] Elemental damage'},
-      {sym:'1411804519',name:'+[VAR1] Special area size, Special [VAR2] faster'},
-      {sym:'1361471662',name:'Improve Inspiration (Atk area & dmg)'},
-      {sym:'1378249281',name:'+[VAR1] chance to trigger Elemental Effects'},
-      {sym:'1327916424',name:'+[VAR1] Multi-Hit chance'},
-      {sym:'1344694043',name:'+[VAR1] Multi-Hit damage'},
-      {sym:'1294361186',name:'Reduces dmg from projectiles & hazards 75%'},
-      {sym:'1311138805',name:'[VAR1] Dash cooldown'}
+      {sym:'1445359757',name:'+[VAR1] Damage dealt and Move Speed for [VAR2] after defeating an enemy.'},
+      {sym:'1395026900',name:'+[VAR1] Elemental damage.'},
+      {sym:'1411804519',name:'+[VAR1] Special area size. Special charges [VAR2] faster.'},
+      {sym:'1361471662',name:"Improve Michelangelo's Inspiration: +[VAR1] Attack area size. +[VAR2] Attack damage."},
+      {sym:'1378249281',name:'+[VAR1] chance to trigger Elemental Effects.'},
+      {sym:'1327916424',name:'+[VAR1] Multi-Hit chance.'},
+      {sym:'1344694043',name:'+[VAR1] Multi-Hit damage.'},
+      {sym:'1294361186',name:'Reduces damage received from projectiles and hazards by 75%'},
+      {sym:'1311138805',name:'[VAR1] Dash cooldown.'}
     ]},
   {label:'Leonardo',color:'#3b82f6',entries:[
-      {sym:'742154435',name:'Defeating enemy with Special recharges Tool'},
-      {sym:'758932054',name:'+[VAR1] Master Strike damage'},
-      {sym:'775709673',name:'Gain Light Shell [VAR1] on Master Strike'},
-      {sym:'792487292',name:'Activating Special grants Light Shell [DUR]'},
-      {sym:'809264911',name:'Master Strike applies Guard Break [VAR1]'},
-      {sym:'826042530',name:'Special deals [VAR1] Utrom damage'},
-      {sym:'842820149',name:'Special gains all Dash & Dash Attack bonuses'},
-      {sym:'859597768',name:'Dash Attack applies Master Strike'},
-      {sym:'876375387',name:'Special charges [VAR1] faster'}
+      {sym:'742154435',name:'Defeating an enemy with your Special recharges your Tool.'},
+      {sym:'758932054',name:'+[VAR1] Master Strike damage.'},
+      {sym:'775709673',name:'Gain Light Shell for [VAR1] upon a Master Strike.'},
+      {sym:'792487292',name:'Activating your Special grants Light Shell for [DUR].'},
+      {sym:'809264911',name:'Master Strike applies Guard Break for [VAR1].'},
+      {sym:'826042530',name:'Special deals [VAR1] Utrom damage.'},
+      {sym:'842820149',name:'Special gains all Dash and Dash Attack bonuses'},
+      {sym:'859597768',name:'Dash Attack applies Master Strike.'},
+      {sym:'876375387',name:'Special charges [VAR1] faster.'}
     ]},
   {label:'Raphael',color:'#ef4444',entries:[
-      {sym:'13876708',name:'Crits: [VAR1] chance Multi-Crit [VAR2] dmg'},
-      {sym:'64209565',name:'+[VAR1] Special Crit chance'},
-      {sym:'47431946',name:'+[VAR1] Special damage'},
-      {sym:'-36456149',name:'+[VAR1] Attack Crit chance'},
-      {sym:'-53233768',name:'+[VAR1] Special dmg below [VAR2] HP'},
-      {sym:'-2900911',name:'Instantly defeat enemies below [VAR1] HP'},
-      {sym:'-19678530',name:'+[VAR1] Crit Hit damage (or Barrier dmg)'},
-      {sym:'-103566625',name:'+[VAR1] Crit Hit dmg per kill (encounter)'},
-      {sym:'-120344244',name:'Crits: [VAR1] chance [VAR2] dmg of any element'}
+      {sym:'13876708',name:'Critical Hits have a [VAR1] chance to Multi-Crit, dealing [VAR2] increased damage.'},
+      {sym:'64209565',name:'+[VAR1] Special Critical Hit chance.'},
+      {sym:'47431946',name:'+[VAR1] Special damage.'},
+      {sym:'-36456149',name:'+[VAR1] Attack Critical Hit chance.'},
+      {sym:'-53233768',name:'+[VAR1] Special damage dealt to enemies below [VAR2] health.'},
+      {sym:'-2900911',name:'Instantly defeat enemies below [VAR1] health.'},
+      {sym:'-19678530',name:'+[VAR1] Critical Hit damage.'},
+      {sym:'-103566625',name:'+[VAR1] Critical Hit damage for the rest of the encounter, upon defeating an enemy.'},
+      {sym:'-120344244',name:'Critical Hits have a [VAR1] chance to deal [VAR2] damage of any type of elemental power obtained.'}
     ]},
   {label:'Donatello',color:'#a855f7',entries:[
-      {sym:'1784479633',name:'Every other attack deals [VAR1] Utrom damage'},
-      {sym:'1734146776',name:'+[VAR1] Tool charge(s)'},
-      {sym:'1750924395',name:'+[VAR] all damage dealt'},
-      {sym:'1834812490',name:'Special and Tool deals [VAR1] Utrom damage'},
-      {sym:'1851590109',name:'Gain invulnerability [VAR1] after Tool'},
-      {sym:'1801257252',name:'Special/Tool: next attack is Final Strike'},
-      {sym:'1818034871',name:'+[VAR1] dmg to Bosses, Mousers & Super Soldiers'},
-      {sym:'1633481062',name:'Tool charges [VAR1] faster'},
-      {sym:'1650258681',name:'Special gains all Dash & Dash Attack bonuses'}
+      {sym:'1784479633',name:'Every other Attack deals [VAR1] Utrom damage. '},
+      {sym:'1734146776',name:'+[VAR1] Tool charge(s).'},
+      {sym:'1750924395',name:'+[VAR] all damage dealt.'},
+      {sym:'1834812490',name:'Special and Tool deals [VAR1] Utrom damage.'},
+      {sym:'1851590109',name:'Gain invulnerability for [VAR1] after activating Tool.'},
+      {sym:'1801257252',name:'Activating your Special or Tool makes your next attack a Final Strike.'},
+      {sym:'1818034871',name:'+[VAR1] damage to Bosses, Mousers, and Super Soldiers.'},
+      {sym:'1633481062',name:'Tool charges [VAR1] faster.'},
+      {sym:'1650258681',name:'Special gains all Dash and Dash Attack bonuses.'}
     ]},
   {label:'Casey Jones',color:'#6b7280',entries:[
-      {sym:'1881143825',name:'+[VAR1] Primary Atk area, +[VAR2] Primary Atk dmg'},
-      {sym:'1830810968',name:'+[VAR1] Special Crit chance'},
-      {sym:'1847588587',name:'Special deals extra [VAR1] Utrom damage'},
-      {sym:'1931476682',name:'Reduces dmg from projectiles & hazards 75%'},
-      {sym:'1948254301',name:'[VAR1] Dash cooldown'},
-      {sym:'1897921444',name:'Special projectiles bounce [NUM] more targets'},
-      {sym:'1914699063',name:'Dash Attacks: +[DAM] dmg, Guard Break [DUR]s'},
-      {sym:'1730145254',name:'+[VAR1] dmg to Bosses, MOUSERs & Super Soldiers'},
-      {sym:'1746922873',name:'Special charges [VAR1] faster'}
+      {sym:'1881143825',name:'+[VAR1] Primary Attack area size. +[VAR2] Primary Attack damage.'},
+      {sym:'1830810968',name:'+[VAR1] Special Critical Hit chance.'},
+      {sym:'1847588587',name:'Special deals an extra [VAR1] Utrom damage.'},
+      {sym:'1931476682',name:'Reduces damage received from projectiles and hazards by 75%'},
+      {sym:'1948254301',name:'[VAR1] Dash cooldown.'},
+      {sym:'1897921444',name:'Special projectiles bounce between [NUM] more targets.'},
+      {sym:'1914699063',name:'Dash Attacks deal [DAM] more damage and apply Guard Break for [DUR] seconds.'},
+      {sym:'1730145254',name:'+[VAR1] damage to Bosses, MOUSERs, and Super Soldiers.'},
+      {sym:'1746922873',name:'Special charges [VAR1] faster.'}
     ]},
   {label:'Metalhead',color:'#eab308',entries:[
-      {sym:'555611072',name:'Dash Attack has Final Strike tag'},
-      {sym:'605943929',name:'Invulnerability [DUR] after activating Special'},
-      {sym:'589166310',name:'+[VAR1] Move Speed during Special'},
+      {sym:'555611072',name:'Dash Attack has the Final Strike tag.'},
+      {sym:'605943929',name:'Gain invulnerability for [DUR] after activating Special.'},
+      {sym:'589166310',name:'Increase movement speed by [VAR1] during Special.'},
       {sym:'639499167',name:'Buff_Mastery_Metalhead_004'},
       {sym:'622721548',name:'Buff_Mastery_Metalhead_005'},
       {sym:'673054405',name:'Buff_Mastery_Metalhead_006'},
-      {sym:'656276786',name:'+[VAR1] Special Missiles damage'},
-      {sym:'706609643',name:'Final Strike projectile: slower, [VAR1] bigger explosion'},
-      {sym:'689832024',name:'+[VAR1] dmg to Bosses, MOUSERs & Super Soldiers'},
-      {sym:'1008459690',name:'Shotgun primary shots, hits twice on Final Strike'}
+      {sym:'656276786',name:'Increases base Special Missiles damage by [VAR1].'},
+      {sym:'706609643',name:'Final Strike projectile moves slower, but has a [VAR1] bigger explosion area.'},
+      {sym:'689832024',name:'+[VAR1] damage to Bosses, MOUSERs, and Super Soldiers.'},
+      {sym:'1008459690',name:'Replaces primary shots with a short range Shotgun that hits twice on Final Strike.'}
     ]},
   {label:'Alopex',color:'#14b8a6',entries:[
       {sym:'458107996',name:'+25% Elemental damage'},
-      {sym:'508440853',name:'Light Shell & +[MAG] Move Speed [DUR] after Special'},
-      {sym:'491663234',name:'Dashing through enemy: Guard Break [DUR]'},
+      {sym:'508440853',name:'Gain Light Shell and +[MAG] Movement Speed for [DUR] after using Special.'},
+      {sym:'491663234',name:'Dashing through an enemy applies Guard Break for [DUR].'},
       {sym:'407775139',name:'Buff_Mastery_Alopex_004'},
-      {sym:'390997520',name:'Special kill: +[PROC] Tool Charge, +[MAG] Adrenaline'},
-      {sym:'441330377',name:'+[MAG] Dashes'},
+      {sym:'390997520',name:'Defeating an enemy with your Special grants you +[PROC] Tool Charge and [MAG] stack(s) of Adrenaline.'},
+      {sym:'441330377',name:'You have +[MAG] Dashes.'},
       {sym:'424552758',name:'Buff_Mastery_Alopex_007'},
-      {sym:'609106567',name:'Dash Attack & Final Strike: +[DMG] Water damage'},
-      {sym:'592328948',name:'Buff_Mastery_Alopex_009'},
-      {sym:'-1098962392',name:'Tool deals +25 Flame damage'}
+      {sym:'609106567',name:'Dash Attack and Final Strike deal +[DMG] Water Damage.'},
+      {sym:'592328948',name:'Buff_Mastery_Alopex_009'}
     ]},
   {label:'Slash',color:'#22c55e',entries:[
-      {sym:'1934088692',name:'Enraged kills extend duration by +[VAR]'},
-      {sym:'1984421549',name:'Special applies Guard Break [DUR]s'},
-      {sym:'1967643930',name:'+[VAR1] Crit chance (doubled while Enraged)'},
-      {sym:'1883755835',name:'+[VAR1] Elemental Damage on all attacks'},
-      {sym:'1866978216',name:'All attacks are Final Strikes, +[VAR1] damage'},
-      {sym:'1917311073',name:'Tool causes [VAR1] Stacks of Ooze'},
-      {sym:'1900533454',name:'Activating Special grants Dark Shell [DUR]'},
-      {sym:'1816645359',name:'+[MAG] Move Speed per [INTERVAL]% missing HP'},
-      {sym:'1799867740',name:'Activating Special grants Light Shell [DUR]s'}
+      {sym:'1934088692',name:'Each enemy defeated while Enraged increases its duration by +[VAR].'},
+      {sym:'1984421549',name:'Special applies Guard Break for [DUR] seconds.'},
+      {sym:'1967643930',name:'+[VAR1] Critical Hit chance. Double that while Enraged.'},
+      {sym:'1883755835',name:'+[VAR1] Elemental Damage on all attacks.'},
+      {sym:'1866978216',name:'All attacks are Final Strikes and deal +[VAR1] damage.'},
+      {sym:'1917311073',name:'Tool causes [VAR1] Stacks of Ooze.'},
+      {sym:'1900533454',name:'Activating your Special grants Dark Shell for [DUR].'},
+      {sym:'1816645359',name:'For every [INTERVAL]% of Max HP missing, you have +[MAG] Movement Speed.'},
+      {sym:'1799867740',name:'Activating your Special grants Light Shell for [DUR] seconds.'}
+    ]},
+  {label:'Co-op',color:'#f43f5e',entries:[
+      {sym:'177936144',name:'For each enemy defeated by your Special, grant all players [MAG] stack(s) of Adrenaline.'},
+      {sym:'1509367917',name:'Your Special Puck now also bounces off players freely without consuming ricochets, granting each a random Light or Dark Shell for [DUR].'},
+      {sym:'2028291941',name:'When using your Tool, the closest player becomes invulnerable for [DUR]s.'},
+      {sym:'835006239',name:'When activating your Special, the closest player gains Light Shell for [DUR]s.'},
+      {sym:'572908884',name:'Your Dash Attack projectile applies Overdrive to other players it passes through for [DUR]s.'},
+      {sym:'-1913748343',name:'When using your Special, you and the closest player gain a Torrent Strike stack.'},
+      {sym:'620578792',name:'When any player lands a critical hit, they have [PROC] chance to Multi-crit instead.'},
+      {sym:'-1056098512',name:'While enraged, other players gain +[MAG] movement speed and +[DMG] damage.'}
     ]},
 ];
 
