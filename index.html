@@ -1202,19 +1202,34 @@ function loadFile(file){
   const r=new FileReader();
   r.onload=e=>{
     try{
-      const buf=new Uint8Array(e.target.result);
-      const zOff=findZlib(buf);if(zOff===-1)throw new Error('No zlib stream found');
-      const dec=pako.inflate(buf.slice(zOff));
-      const js=new TextDecoder().decode(dec).replace(/\0+$/,'');
-      save=JSON.parse(js);rawBuf=buf;zlibOff=zOff;dirty=false;
-      // Build set of JSON paths whose values were floats (X.0) in the original
-      origFloatPaths=new Set();
-      buildFloatPaths(JSON.parse(js),'',origFloatPaths,js);
-      syncInspirationLevels();
+      loadSaveBytes(new Uint8Array(e.target.result));
+      // Manually opened file is not tied to a desktop slot -- Save must download, not overwrite one
+      currentSlot=null;
+      document.getElementById('backup-bar').classList.add('hidden');
       render();setStatus('loaded: '+file.name,'ok');
     }catch(err){setStatus('error: '+err.message,'err');}
   };
   r.readAsArrayBuffer(file);
+}
+
+// Decode raw save-file bytes into the editor state (shared by file open and desktop slot load)
+function loadSaveBytes(buf){
+  const zOff=findZlib(buf);if(zOff===-1)throw new Error('No zlib stream found');
+  const dec=pako.inflate(buf.slice(zOff));
+  const js=new TextDecoder().decode(dec).replace(/\0+$/,'');
+  const parsed=JSON.parse(js);
+  // Build set of JSON paths whose values were floats (X.0) in the original
+  const floats=new Set();
+  buildFloatPaths(JSON.parse(js),'',floats,js);
+  stripDisplayLevel(parsed);
+  save=parsed;rawBuf=buf;zlibOff=zOff;origFloatPaths=floats;dirty=false;
+}
+
+// Older builds wrote a display-only _displayLevel key into exported saves; remove it
+function stripDisplayLevel(o){
+  if(!o||typeof o!=='object')return;
+  delete o._displayLevel;
+  Object.values(o).forEach(stripDisplayLevel);
 }
 
 // Build a parallel structure from raw JSON that marks which numbers were floats.
@@ -1354,19 +1369,6 @@ function bossRow(label, key, editable, extraClass){
   </div>`;
 }
 
-
-// Sync run inspiration levels to match altar upgrade levels (display only — does not affect injection)
-function syncInspirationLevels(){
-  if(!save||!save.state.run||!save.state.run.enhancements)return;
-  const altarMap={};
-  (save.state.lifetime.upgrades||[]).forEach(u=>{altarMap[String(u.buff_symbol)]=u.level;});
-  save.state.run.enhancements.forEach(e=>{
-    const altarSym=KIT_TO_ALTAR[String(e.buff_symbol)];
-    if(altarSym&&altarMap[altarSym]){
-      e._displayLevel=altarMap[altarSym];  // display only — never written to save
-    }
-  });
-}
 
 function render(){
   document.getElementById('dz').style.display='none';
@@ -1942,8 +1944,8 @@ function renderBoosts(){
     markDirty();renderBoosts();
   });
 
-  // Duration +/- and remove handlers
-  container.addEventListener('click',e=>{
+  // Duration +/- and remove handlers (assigned, not added: #boost-grid persists across re-renders)
+  container.onclick=e=>{
     const durBtn=e.target.closest('[data-boost]');
     if(durBtn){
       const i=parseInt(durBtn.dataset.boost);
@@ -1963,7 +1965,7 @@ function renderBoosts(){
       if(idx>=0)save.state.run.enhancements.splice(idx,1);
       markDirty();renderBoosts();
     }
-  });
+  };
 }
 
 function renderRun(){
@@ -2455,7 +2457,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
   }
 
   function appendEnhRow(grid,e){
-    const origIdx=run.enhancements.indexOf(e);
+    const origIdx=run.enhancements.indexOf(e);  // element ids only; indexes shift after removals
     const known=enhName(e.buff_symbol);
     const cat=enhCat(e.buff_symbol);
     const pinfo=known?POWER_INFO[known]:null;
@@ -2467,6 +2469,7 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
     const showUnlock=unlock&&unlock!=='Initial'&&unlock!=='Secondary';
     const desc=known?powerDesc(known,e.level):'';
     const row=document.createElement('div');row.className='enh-row';
+    row._enh=e;  // click handler operates on this object, not on a stored array index
     row.innerHTML=`
       <div class="enh-info">
         <div class="enh-name" style="${known?'':'color:var(--mu)'}">${label}</div>
@@ -2474,9 +2477,9 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
         <div class="enh-sym" style="margin-top:3px;"><span style="color:${badgeColor};font-size:10px;text-transform:uppercase;letter-spacing:.5px;">${badge}</span>${showUnlock?' &middot; '+unlock:''} &middot; buff: ${e.buff_symbol}</div>
       </div>
       <div class="enh-ctrl">
-        <button class="c-btn" data-enh="${origIdx}" data-d="-1"><img src="media/images/minus.png" alt="-" class="btn-icon" onerror="this.style.display=&apos;none&apos;;this.nextSibling.style.display=&apos;inline&apos;"><span style="display:none;font-size:16px;line-height:1;pointer-events:none;">−</span></button>
-        <span class="enh-lv" id="enh-lv-${origIdx}">Lv ${e._displayLevel||e.level}${e._displayLevel?` <span style="font-size:10px;color:var(--mu)">(altar)</span>`:''}</span>
-        <button class="c-btn" data-enh="${origIdx}" data-d="1"><img src="media/images/plus.png" alt="+" class="btn-icon" onerror="this.style.display=&apos;none&apos;;this.nextSibling.style.display=&apos;inline&apos;"><span style="display:none;font-size:16px;line-height:1;pointer-events:none;">+</span></button>
+        <button class="c-btn" data-enh-sym="${e.buff_symbol}" data-d="-1"><img src="media/images/minus.png" alt="-" class="btn-icon" onerror="this.style.display=&apos;none&apos;;this.nextSibling.style.display=&apos;inline&apos;"><span style="display:none;font-size:16px;line-height:1;pointer-events:none;">−</span></button>
+        <span class="enh-lv" id="enh-lv-${origIdx}">Lv ${e.level}</span>
+        <button class="c-btn" data-enh-sym="${e.buff_symbol}" data-d="1"><img src="media/images/plus.png" alt="+" class="btn-icon" onerror="this.style.display=&apos;none&apos;;this.nextSibling.style.display=&apos;inline&apos;"><span style="display:none;font-size:16px;line-height:1;pointer-events:none;">+</span></button>
       </div>`;
     grid.appendChild(row);
   }
@@ -2613,18 +2616,18 @@ const treeOrder=['Astral (Dark)','Astral (Light)','Flame','Ninja','Ooze','Roboti
       markDirty();buildEnhGrid();return;
     }
     // Legacy: data-enh for unknown/insp rows
-    const btn2=e.target.closest('[data-enh]');if(!btn2)return;
-    const i=parseInt(btn2.dataset.enh),d=parseInt(btn2.dataset.d);
-    const enh=run.enhancements[i];if(!enh)return;
+    const btn2=e.target.closest('[data-enh-sym]');if(!btn2)return;
+    const row=btn2.closest('.enh-row'),d=parseInt(btn2.dataset.d);
+    const enh=row._enh,i=run.enhancements.indexOf(enh);if(i<0)return;
     const newLv=enh.level+d;
     if(newLv<=0){
       run.enhancements.splice(i,1);
       markDirty();buildEnhGrid();return;
     }
     enh.level=Math.min(3,newLv);
-    document.getElementById('enh-lv-'+i).textContent='Lv '+enh.level;
+    row.querySelector('.enh-lv').textContent='Lv '+enh.level;
     const known=enhName(enh.buff_symbol);
-    const descEl=document.getElementById('enh-desc-'+i);
+    const descEl=row.querySelector('.art-desc');
     if(descEl&&known)descEl.textContent=powerDesc(known,Math.min(3,enh.level));
     markDirty();
   });
@@ -3040,16 +3043,16 @@ async function loadSlot(slot) {
   try {
     setStatus('loading slot ' + slot + '...', '');
     const res = await fetch('/api/load/' + slot);
-    const data = await res.json();
-    if (data.error) { setStatus('error: ' + data.error, 'err'); return; }
-    save = data.save;
-    rawBuf = null; zlibOff = 0; origFloatPaths = new Set();
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setStatus('error: ' + (data.error || 'HTTP ' + res.status), 'err'); return false;
+    }
+    loadSaveBytes(new Uint8Array(await res.arrayBuffer()));
     currentSlot = slot;
-    dirty = false;
-    syncInspirationLevels();
     render();
     setStatus('loaded slot ' + slot + ' (' + save.handle + ')', 'ok');
-  } catch (err) { setStatus('error: ' + err.message, 'err'); }
+    return true;
+  } catch (err) { setStatus('error: ' + err.message, 'err'); return false; }
 }
 
 async function saveToSlot() {
@@ -3057,8 +3060,8 @@ async function saveToSlot() {
     setStatus('saving...', '');
     const res = await fetch('/api/save/' + currentSlot, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ save })
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: repack()
     });
     const data = await res.json();
     if (data.error) { setStatus('error: ' + data.error, 'err'); return; }
@@ -3126,7 +3129,7 @@ if (isFlaskMode) {
 
 async function selectSlot(slot, handle) {
   document.getElementById('slot-picker').classList.add('hidden');
-  await loadSlot(slot);
+  if (!await loadSlot(slot)) return;
   document.getElementById('backup-bar').classList.remove('hidden');
   document.getElementById('backup-slot-badge').textContent = 'Slot ' + slot + ' — ' + handle;
 }

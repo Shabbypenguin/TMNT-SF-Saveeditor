@@ -3,8 +3,6 @@ import sys
 import zlib
 import json
 import shutil
-import struct
-import hashlib
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -85,10 +83,6 @@ def find_zlib_offset(data: bytes) -> int:
     return -1
 
 
-def md5_upper(s: str) -> str:
-    return hashlib.md5(s.encode('utf-8')).hexdigest().upper()
-
-
 def decompress_save(path: Path):
     raw = path.read_bytes()
     off = find_zlib_offset(raw)
@@ -97,16 +91,6 @@ def decompress_save(path: Path):
     js = zlib.decompress(raw[off:]).decode('utf-8').rstrip('\x00')
     return json.loads(js), raw, off
 
-
-def repack_save(save_obj: dict, raw_buf: bytes, zlib_off: int) -> bytes:
-    js = json.dumps(save_obj, separators=(',', ':')) + '\x00'
-    jb = js.encode('utf-8')
-    compressed = zlib.compress(jb, level=6)
-    hdr = bytearray(raw_buf[:zlib_off])
-    hdr[8:40] = md5_upper(js).encode('ascii')
-    struct.pack_into('<I', hdr, 41, len(jb))
-    struct.pack_into('<I', hdr, 45, len(compressed))
-    return bytes(hdr) + compressed
 
 # ---------------------------------------------------------------------------
 # API routes
@@ -178,8 +162,7 @@ def api_load(slot):
     if not p.exists():
         return jsonify({'error': f'Slot {slot} not found'}), 404
     try:
-        save, _, _ = decompress_save(p)
-        return jsonify({'save': save, 'slot': slot})
+        return send_file(p, mimetype='application/octet-stream')
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -192,8 +175,8 @@ def api_save(slot):
     p = d / f'saveSlot.GameState{slot}.cloud.json'
     if not p.exists():
         return jsonify({'error': f'Slot {slot} not found'}), 404
-    data = request.get_json()
-    if not data or 'save' not in data:
+    data = request.get_data()
+    if not data:
         return jsonify({'error': 'No save data provided'}), 400
     try:
         backup_dir = get_backup_dir()
@@ -203,8 +186,7 @@ def api_save(slot):
     except Exception as e:
         return jsonify({'error': f'Backup failed: {e}'}), 500
     try:
-        _, raw, off = decompress_save(p)
-        p.write_bytes(repack_save(data['save'], raw, off))
+        p.write_bytes(data)
         return jsonify({'success': True, 'backup': backup_name})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
