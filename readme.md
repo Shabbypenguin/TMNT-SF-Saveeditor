@@ -147,6 +147,7 @@ The finished exe will be at `dist/TMNTSF_SaveEditor.exe`. It is fully self-conta
 - **Corrected mislabelled power hashes.** Throwing Arts: Chakram, Tool: Utrom Shuriken, Shocking, Spontaneous Combustion, Slippery; Daydreamer added.
 - **Save-format and editing fixes.** No display-only fields are written to saves; desktop saves round-trip the original binary format (floats and key order); slot-switch safety; boost/deselect click bugs; unknown-row edit safety; header zlib detection for large saves; missing stat creation and Shredder totals; automatic backup before restore; hidden power trees and MAX ALL lock handling; artifact swap level clamp; safer media path handling and HTML escaping.
 - **Desktop.** Downloads are enabled in the pywebview window so manual-file Save works.
+- **Rat King arena stats.** Added the missing Rat King arena victory keys (challenges 2-5, completing challenges 1-5, plus gauntlet total, all-brothers and per-brother gauntlet wins for Leonardo, Michelangelo, Raphael and Donatello) to Metalhead's Lab.
 
 ### 2026-05-31 — Better save slot information, various fixes, and a backend change to updater.
 
